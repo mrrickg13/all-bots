@@ -1,0 +1,61 @@
+{
+  "wallets": [
+    {
+      "addr": "0x98e073b579fd483eac8f10d5bd0b32c8c3bbd7e0",
+      "label": "3-perps"
+    },
+    {
+      "addr": "0xa5fd942d4badbab4fe84a9e10f565dd40d5f15ff",
+      "label": "1"
+    },
+    {
+      "addr": "0x63d417a577b50c96f4f09148d4e4d70950db0522",
+      "label": "4"
+    },
+    {
+      "addr": "0x9a991732cd4cf14712b07fbeb8c5d87de90dd21a",
+      "label": "9a99"
+    },
+    {
+      "addr": "0x69906b0ed626ca01a4b7c001e5711e5714ccf207",
+      "label": "stuxfred"
+    },
+    {
+      "addr": "0xa9d90f0eb0993390bd02a2c50cee658ebd01b48e",
+      "label": "defi"
+    },
+    {
+      "addr": "0xf97ad6704baec104d00b88e0c157e2b7b3a1ddd1",
+      "label": "loco"
+    },
+    {
+      "addr": "0x668cec05549105e5b05bcc779a43186735d7ea2e",
+      "label": "668c"
+    }
+  ],
+  "protected": [],
+  "skipProtected": true,
+  "bankroll": 500,
+  "maxPerTrade": 125,
+  "minPerTrade": 10,
+  "maxOpen": 30,
+  "feePct": 0.6,
+  "intervalSec": 60,
+  "maxLagSec": 600,
+  "port": 8002,
+  "ntfyTopic": "paper-837937ndjsowks",
+  "notifySkips": false,
+  "joinExisting": false,
+  "maxChasePct": 3,
+  "maxDipPct": 3,
+  "maxJoinPct": 70,
+  "maxPerTraderPct": 30,
+  "rebalanceUsd": 5,
+  "skipAvgDown": true,
+  "exchange": "coinbase",
+  "rhSpreadPct": 0.95,
+  "maxPerCoin": 2,
+  "sizeScale": 0.75,
+  "confirmHours": 3,
+  "skipPerpCoins": false
+}

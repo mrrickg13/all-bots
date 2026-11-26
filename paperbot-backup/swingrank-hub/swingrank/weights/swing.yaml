@@ -1,0 +1,122 @@
+# SwingRank weights — swing profile (1–8 week holds)
+#
+# Edit freely. Changes take effect on the next page load of the dashboard
+# (no rerun needed — scores are recomputed from the latest saved snapshot).
+#
+# How the math works:
+#   1. Each factor's raw value -> 0–100 percentile (within sector by default).
+#   2. Pillar score = weighted average of its factors that have data.
+#   3. Total score  = weighted average of pillars that have data.
+#   Weights are relative — they're rescaled automatically, so they don't have to sum to 100.
+#   Missing data never counts as zero; its weight is redistributed.
+#   Set a weight to 0 to switch a factor or pillar off.
+
+profile: swing
+grade_against: fwd_return_20d      # forward return the v2 IC report will grade factors on
+
+universe:
+  min_price: 5
+  min_avg_dollar_vol: 10000000     # 20-day average $ volume
+  min_coverage: 0.7                # hide tickers with less than 70% of total weight backed by data
+  research: pit500                 # research / paper / lab universe: pit500 = S&P 500 as of each day
+                                   # (no survivorship bias), all = today's ~1,500 members, sp500 = today's 500
+
+normalize: sector_percentile       # sector_percentile | universe_percentile
+min_sector_size: 8                 # sectors smaller than this fall back to universe percentile
+
+# Pull thinly covered stocks toward 50 (score = 50 + coverage x (score - 50)), so a stock
+# scored on 70% of the weight can't out-rank a fully covered one on a few factors alone.
+shrink_by_coverage: true
+# Rank a pillar's factors across ALL stocks instead of within sector, e.g.
+#   normalize_by_pillar: {momentum: universe_percentile}
+normalize_by_pillar: {}
+
+
+# Members whose trades feed congress_leader_net_buyers_30d. Use full names exactly as
+# disclosedcapitol.com shows them (matching is case-insensitive substring). Changes apply
+# from the next nightly run, since this is used when the data is collected.
+congress_leaders: []
+
+# Confluence signals (badges + "2+ signals" filter). Plain thresholds, separate from the score.
+#   M momentum pillar ≥ X   R revisions pillar ≥ X   I insider buyers ≥ X
+#   X elite traders posting it ≥ X   C Congress net buyers ≥ X
+confluence:
+  momentum_pillar_min: 70
+  revisions_pillar_min: 70
+  insider_buyers_min: 1
+  elite_mentions_min: 1
+  congress_net_buyers_min: 1
+
+# Flip a factor's direction without touching code (e.g. if RSI turns out to work as mean-reversion).
+flip: []
+
+pillars:
+  momentum:     20     # 2026-10-26: 25 -> 20 — momentum factors showed no predictive power (|t| < 1) over 2y backfill
+  smart_money:  20
+  revisions:    20     # 2026-10-26: 15 -> 20 — earnings_surprise was the only factor with t >= 2 (t 2.1)
+  growth:       10
+  quality:      10
+  risk:         10     # up from 5: now includes the over-extension penalty
+  sentiment:     5     # down from 10 until news (Finnhub key) is on
+  value:         5
+  elite_traders: 5     # experiment: $cashtag posts by traders in x_accounts.yaml
+  pre_earnings:  5     # 2026-10-27 experiment: only stocks reporting within ~14 days; graded by `expect grade`
+
+# Pillars only some stocks can have (stocks not reporting soon simply skip them) — they don't count
+# against min_coverage.
+coverage_exempt: [pre_earnings]
+
+factors:
+  pre_earnings:
+    pre_crowd: 2              # news / StockTwits / Reddit / X: expects a beat or a miss
+    pre_est_rev_7d: 2         # analysts nudging estimates up into the report
+    pre_beat_rate: 1          # the company's own habit of beating
+    pre_analyst_14d: 1
+  momentum:
+    mom_12_1: 1
+    ret_3m: 0
+    ret_1m: 0
+    rs_vs_spy: 0
+    above_50_200dma: 0
+    rsi_out_of_zone: 0
+  smart_money:
+    insider_cluster_30d: 4
+    insider_net_buy_usd: 2
+    inst_ownership: 1
+    congress_net_buyers_30d: 1          # experiment: raise if the v2 report shows it predicts
+    congress_net_buy_usd_30d: 0         # stored but off; range midpoints are noisy
+    congress_leader_net_buyers_30d: 0   # turn on (e.g. 2) after filling congress_leaders below
+  revisions:
+    eps_est_change_30d: 3
+    earnings_surprise: 2
+    analyst_net_30d: 0      # 2026-10-26 new: upgrades/target raises net of cuts — test in research before weighting
+  growth:
+    rev_growth_yoy: 1
+    eps_growth_yoy: 1
+  quality:
+    roe: 1
+    gross_margin: 1
+    operating_margin: 1
+  sentiment:
+    news_score_7d: 1
+    reddit_buzz_chg: 1
+  elite_traders:
+    elite_mentions_7d: 1
+  value:
+    fcf_yield: 1
+    ev_ebitda: 1
+  # O'Neil / CAN SLIM factors — stored and graded in research, off in this profile until they
+  # earn weight (see weights/canslim.yaml for the book's own emphasis):
+  #   rs_rating, pivot_dist, base_weeks, base_depth, prior_uptrend, ud_vol_ratio, ext_200dma,
+  #   eps_q_yoy, eps_q_yoy_prev, eps_accel, eps_ttm_yoy
+  risk:
+    volatility_60d: 1
+    max_drawdown_90d: 1
+    extension_50dma: 2      # penalizes stocks stretched far above their 50-day average
+
+# What counts as an upswing for `python -m swingrank upswing live|history`:
+# buy next open, +gain before -stop, within `days` trading days.
+upswing:
+  gain: 0.10
+  stop: 0.07
+  days: 20

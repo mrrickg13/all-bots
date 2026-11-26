@@ -1,0 +1,13 @@
+[Unit]
+Description=SwingRank nightly data pull + snapshot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pi
+WorkingDirectory=/home/pi/swingrank
+EnvironmentFile=-/home/pi/swingrank/.env
+ExecStart=/home/pi/swingrank/.venv/bin/python -m swingrank nightly
+Nice=10
+TimeoutStartSec=3h

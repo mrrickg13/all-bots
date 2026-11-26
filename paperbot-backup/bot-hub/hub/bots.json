@@ -1,0 +1,66 @@
+{
+  "bots": [
+    {
+      "id": "spot",
+      "name": "Spot",
+      "group": "Crypto",
+      "unit": "paper-bot.service",
+      "local_url": "http://127.0.0.1:8002/",
+      "https_port": 443
+    },
+    {
+      "id": "perps",
+      "name": "Perps",
+      "group": "Crypto",
+      "unit": "paper-bot-perps.service",
+      "local_url": "http://127.0.0.1:8003/",
+      "https_port": 8443
+    },
+    {
+      "id": "rick",
+      "name": "Rick",
+      "group": "Crypto",
+      "unit": "paper-bot-rick.service",
+      "local_url": "http://127.0.0.1:8005/",
+      "https_port": 8444
+    },
+    {
+      "id": "form4",
+      "name": "Form 4",
+      "group": "Stocks",
+      "unit": "stock-copy.service",
+      "local_url": "http://127.0.0.1:8090/",
+      "https_port": 9443
+    },
+    {
+      "id": "etoro",
+      "name": "eToro",
+      "group": "Stocks",
+      "unit": "stock-copy-etoro.service",
+      "local_url": "http://127.0.0.1:8092/",
+      "https_port": 9444
+    },
+    {
+      "id": "perps500",
+      "name": "Perps $500",
+      "unit": "paper-bot-perps-500.service",
+      "expected": "stopped"
+    },
+    {
+      "id": "orb",
+      "name": "ORB",
+      "group": "Futures",
+      "unit": "orb-fvg-bot.service",
+      "local_url": "http://127.0.0.1:8094/",
+      "https_port": 9445
+    },
+    {
+      "id": "fwd4am",
+      "name": "4am 30s",
+      "group": "Futures",
+      "unit": "sweep-fwd.timer",
+      "local_url": "http://127.0.0.1:8096/",
+      "https_port": 9447
+    }
+  ]
+}

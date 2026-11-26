@@ -1,0 +1,14 @@
+[Unit]
+Description=SwingRank dashboard
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/swingrank
+EnvironmentFile=-/home/pi/swingrank/.env
+ExecStart=/home/pi/swingrank/.venv/bin/python -m swingrank serve --host 127.0.0.1 --port 8090
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,16 @@
+{
+  "bot": "sweep-30s-fwd",
+  "updated": "2026-11-25T15:46:18-05:00",
+  "symbol": "MNQ",
+  "or_high": null,
+  "or_low": null,
+  "breakout": 0,
+  "position": null,
+  "last_session": null,
+  "trades_today": 0,
+  "day_r": 0.0,
+  "sessions": 0,
+  "all_time": {
+    "trades": 0
+  }
+}

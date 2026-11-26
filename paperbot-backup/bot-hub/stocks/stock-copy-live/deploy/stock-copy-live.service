@@ -1,0 +1,19 @@
+[Unit]
+Description=Stock copy LIVE (SEC Form 4 insider buys -> Webull)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__DIR__
+ExecStart=__DIR__/venv/bin/python -u __DIR__/main.py run
+Restart=always
+RestartSec=30
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

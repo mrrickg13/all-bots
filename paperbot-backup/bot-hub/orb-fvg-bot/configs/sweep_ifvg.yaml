@@ -1,0 +1,49 @@
+# 03:00-04:00 NY range sweep -> 15m PD array -> IFVG -> opposing liquidity (max 3R)
+# NOTE: playbook uses 30s IFVGs; with 1m data the trigger runs on 1m.
+engine: sweep
+symbol: MNQ
+contracts: 1
+
+htf_min: 15              # 15m PD array
+ltf_min: 1
+pd_required: true
+pd_min_gap_pts: 3
+pd_max_age_htf: 96
+pd_tolerance_pts: 2
+
+liq_use_swings: false    # only the range high/low count as the liquidity to sweep
+swing_n: 2
+liq_range: "03:00-04:00"
+sweep_reclaim_bars: 3
+smt: "off"
+
+trigger: ifvg
+setup_window_ltf: 20
+require_displacement: true
+displacement_mult: 1.5
+fvg_min_gap_pts: 1
+discount_min: 0.0
+discount_max: 1.0
+ifvg_entry: close        # close | retest
+ifvg_lookback_ltf: 15
+order_expiry_ltf: 10
+fill_through_ticks: 1
+
+stop_mode: trigger       # IFVG low / high
+stop_buffer_ticks: 2
+max_risk_pts: 60
+target_mode: swing       # opposing liquidity (range high/low)
+min_r: 1.0
+max_r: 3.0
+
+entry_windows: ["04:00-09:30"]
+flatten_time: "11:00"
+max_trades_per_day: 1
+stop_after_win: true
+max_daily_loss_r: 1
+
+slippage_ticks: 1
+commission_per_side: 0.62
+yf_ticker: NQ=F
+poll_seconds: 20
+data_dir: data-sweep-ifvg

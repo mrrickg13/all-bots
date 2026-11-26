@@ -1,0 +1,52 @@
+"""Last-trade prices for US tickers, plus a market-hours check."""
+import json
+import random
+import urllib.parse
+import urllib.request
+from datetime import datetime, time as dtime
+from zoneinfo import ZoneInfo
+
+import config
+
+ET = ZoneInfo("America/New_York")
+# NYSE full-day closures, 2026-2027
+HOLIDAYS = {
+    "2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19",
+    "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25",
+    "2027-01-01", "2027-01-18", "2027-02-15", "2027-03-26", "2027-05-31", "2027-06-18",
+    "2027-07-05", "2027-09-06", "2027-11-25", "2027-12-24",
+}
+
+
+def market_open(now=None):
+    if config.MOCK:
+        return True
+    now = (now or datetime.now(ET)).astimezone(ET)
+    if now.weekday() >= 5 or now.strftime("%Y-%m-%d") in HOLIDAYS:
+        return False
+    return dtime(9, 30) <= now.time() < dtime(16, 0)
+
+
+_mock_px = {}
+
+
+def get_price(symbol):
+    """Return latest price or None."""
+    if config.MOCK:
+        p = _mock_px.get(symbol) or random.Random(symbol).uniform(30, 400)
+        p *= 1 + random.gauss(0, 0.01)
+        _mock_px[symbol] = p
+        return round(p, 2)
+    for host in ("query1", "query2"):
+        url = (f"https://{host}.finance.yahoo.com/v8/finance/chart/"
+               f"{urllib.parse.quote(symbol)}?interval=1m&range=1d")
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                data = json.loads(r.read())
+            px = data["chart"]["result"][0]["meta"].get("regularMarketPrice")
+            if px:
+                return float(px)
+        except Exception:
+            continue
+    return None

@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wallet Watch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f6; --surface:#ffffff; --sunk:#f5f7fa; --line:#d5dde7; --text:#152131; --muted:#5b6b7e;
+  --long:#13866f; --short:#c23a52; --alert:#a8740c; --focus:#2f6fd6; --lock:#6a4fc2;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1622; --surface:#16212f; --sunk:#111b27; --line:#26344a; --text:#dfe7f1; --muted:#8497ad;
+    --long:#35b39a; --short:#e35d74; --alert:#f0b43c; --focus:#6ea2ff; --lock:#a893f0;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1622; --surface:#16212f; --sunk:#111b27; --line:#26344a; --text:#dfe7f1; --muted:#8497ad;
+  --long:#35b39a; --short:#e35d74; --alert:#f0b43c; --focus:#6ea2ff; --lock:#a893f0;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,.big{font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-weight:700;letter-spacing:-.01em}
+h1{font-size:34px;line-height:1;margin:0}
+h2{font-size:22px;margin:28px 0 10px}
+h2:first-child{margin-top:0}
+p{margin:0}
+.muted{color:var(--muted)}
+.mono{font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;font-size:13px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.top .sub{color:var(--muted);margin-top:6px;max-width:52ch}
+.status{font-size:14px;color:var(--muted);text-align:right}
+.status .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--long);margin-right:6px;vertical-align:middle}
+.status.err .dot{background:var(--short)}
+.status.busy .dot{background:var(--alert)}
+.status .errmsg{color:var(--short);display:block;max-width:44ch;margin-left:auto}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:600 15px Barlow,sans-serif;padding:10px 12px;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--text);border-bottom-color:var(--text)}
+.tabs .count{font-weight:500;color:var(--muted);margin-left:4px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.btn{background:var(--text);color:var(--bg);border:0;border-radius:6px;padding:8px 14px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.small{padding:4px 10px;font-size:14px}
+.btn.danger{background:transparent;color:var(--short);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+input[type=text],input[type=number],select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+label.chk{display:flex;align-items:center;gap:8px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.empty{border:1px dashed var(--line);border-radius:8px;padding:28px 20px;color:var(--muted);text-align:center}
+.empty strong{color:var(--text);display:block;margin-bottom:4px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:transparent;border:0;padding:6px 12px;font-weight:600;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+
+.feed{display:flex;flex-direction:column;gap:10px}
+.ticket{display:grid;grid-template-columns:6px 1fr;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ticket .rail{background:var(--muted)}
+.ticket.l .rail{background:var(--long)} .ticket.s .rail{background:var(--short)}
+.ticket .body{padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 14px;align-items:baseline}
+.ticket .coin{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:30px;line-height:1;grid-row:span 2}
+.ticket .what{font-weight:600}
+.ticket.l .what{color:var(--long)} .ticket.s .what{color:var(--short)}
+.ticket .who{color:var(--muted);font-size:14px}
+.ticket .when{text-align:right;font-size:14px;color:var(--muted)}
+.ticket .nums{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+.ticket .nums b{font-weight:600}
+.ticket.minor .coin{font-size:22px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.tag.ok{color:var(--long);border-color:var(--long)}
+.tag.no{color:var(--muted)}
+.tag.lock{color:var(--lock);border-color:var(--lock)}
+.worse{color:var(--short)} .better{color:var(--long)}
+.pos{color:var(--long)} .neg{color:var(--short)}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.card header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
+.card .name{font-weight:600;font-size:17px}
+.card .av{font-family:"Barlow Semi Condensed",sans-serif;font-weight:700;font-size:24px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;margin:10px 0;color:var(--muted)}
+.stats b{color:var(--text);font-weight:600}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--muted);padding:6px 10px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 10px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:top}
+td.r,th.r{text-align:right}
+td .sm{font-size:12px;color:var(--muted);display:block}
+tr:last-child td{border-bottom:0}
+.side-l{color:var(--long);font-weight:600} .side-s{color:var(--short);font-weight:600}
+.panel{background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:8px}
+.fig{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.fig .big{font-size:26px;line-height:1.1}
+.fig p{font-size:13px;color:var(--muted)}
+.note{font-size:14px;color:var(--muted);margin:8px 0 0;max-width:74ch}
+.warn{color:var(--alert)}
+a{color:inherit}
+
+.lockbox{border:2px solid var(--lock);border-radius:10px;padding:16px;background:var(--surface)}
+.lockbox h2{margin:0 0 4px;color:var(--lock)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--lock);border-radius:999px;padding:4px 6px 4px 12px;font-weight:600}
+.chip .amt{font-weight:400;color:var(--muted);font-size:13px}
+.chip button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:2px 6px;border-radius:50%}
+.chip button:hover{color:var(--short)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+
+@media (max-width:560px){
+  h1{font-size:28px}
+  .status{text-align:left}
+  .status .errmsg{margin-left:0}
+  .ticket .body{grid-template-columns:auto 1fr}
+  .ticket .when{grid-column:1/-1;text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Wallet Watch</h1>
+      <p class="sub">Follow Hyperliquid traders and paper-test whether copying them on Coinbase or Robinhood, late and after fees, would actually make money.</p>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="feed">Live fills</button>
+    <button role="tab" data-tab="watch">Watchlist</button>
+    <button role="tab" data-tab="discover">Find traders</button>
+    <button role="tab" data-tab="paper">Copy test</button>
+    <button role="tab" data-tab="rules">Rules</button>
+  </nav>
+  <main id="view"></main>
+</div>
+
+<script>
+const API = 'https://api.hyperliquid.xyz/info';
+const LB_URL = 'https://stats-data.hyperliquid.xyz/Mainnet/leaderboard';
+const CB_URL = 'https://api.exchange.coinbase.com/products';
+const PICK_TARGET = 10;
+const FIT = {days:60, maxLev:10, copy:0.5, perDay:10};
+const FALLBACK_CB = ['BTC','ETH','SOL','XRP','DOGE','ADA','AVAX','LINK','DOT','LTC','BCH','UNI','AAVE','SUI','APT','ARB','OP','NEAR','ATOM','FIL','INJ','SEI','TIA','HBAR','XLM','ETC','ICP','RENDER','PEPE','SHIB','BONK','WIF','ONDO','ENA','LDO','CRV','COMP','SNX','GRT','IMX','ALGO','STX','POL','XTZ'];
+
+const store = {
+  load(k, d){ try{ const v = localStorage.getItem('ww:'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  save(k, v){ try{ localStorage.setItem('ww:'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+const S = {
+  wallets:  store.load('wallets', []),
+  cursor:   store.load('cursor', {}),
+  feed:     store.load('feed', []),
+  paper:    store.load('paper', {open:[], closed:[]}),
+  protected:store.load('protected', []),          // {coin, amount, note}
+  cb:       store.load('cb', {coins:null, at:0}),
+  settings: Object.assign({interval:30, notify:false, bankroll:500, maxPerTrade:75, minPerTrade:10, maxOpen:5, feePct:0.6, skipProtected:true, copyView:'coinbase', ntfyTopic:'', notifySkips:false, joinExisting:true, rebalanceUsd:15, skipAvgDown:true, maxChasePct:3, maxDipPct:3, maxJoinPct:40, maxPerTraderPct:20, exchange:'coinbase', rhSpreadPct:0.95, maxPerCoin:2, hideNonPerp:false, sizeScale:1}, store.load('settings', {})),
+  tab:      store.load('tab', 'feed')
+};
+const live = {mids:{}, state:{}, stats:{}, lastPoll:0, pollStart:0, polling:false, error:null,
+              lb:null, lbLoading:false, lbErr:null, deep:{}, deepRunning:false, deepStop:false, cbErr:null,
+              lbf:{win:'month', minAv:50000, maxAv:2000000, minRoi:5, maxTurn:50, consistent:true, sort:'pnl'}};
+
+function persist(){
+  store.save('wallets', S.wallets); store.save('cursor', S.cursor);
+  store.save('feed', S.feed.slice(0,300)); store.save('paper', S.paper);
+  store.save('protected', S.protected); store.save('cb', S.cb);
+  store.save('settings', S.settings); store.save('tab', S.tab);
+}
+
+async function info(body){
+  const r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  if(r.status === 429){ live.rateLimitedUntil = Date.now() + 65000; const e = new Error('Hyperliquid rate limit hit, pausing a minute'); e.rateLimited = true; throw e; }
+  if(!r.ok) throw new Error('Hyperliquid returned HTTP '+r.status);
+  return r.json();
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const short = a => a.slice(0,6)+'…'+a.slice(-4);
+const sgn = x => Math.abs(x) < 1e-9 ? 0 : Math.sign(x);
+const sum = a => a.reduce((x,y)=>x+y,0);
+function usd(n, sign=false){
+  if(n==null || !isFinite(n)) return '–';
+  const a = Math.abs(n), s = n<0 ? '−' : (sign && n>0 ? '+' : '');
+  if(a>=1e9) return s+'$'+(a/1e9).toFixed(2)+'B';
+  if(a>=1e6) return s+'$'+(a/1e6).toFixed(2)+'M';
+  if(a>=1e4) return s+'$'+(a/1e3).toFixed(1)+'k';
+  return s+'$'+a.toLocaleString(undefined,{minimumFractionDigits: a<100?2:0, maximumFractionDigits:2});
+}
+function px(n){
+  if(n==null || !isFinite(n)) return '–';
+  const a = Math.abs(n);
+  return n.toLocaleString(undefined,{maximumFractionDigits: a>=1000?1 : a>=1?3 : a>=0.01?5 : 8});
+}
+function pct(x, dp=2){ if(x==null || !isFinite(x)) return '–'; return (x>0?'+':x<0?'−':'')+Math.abs(x*100).toFixed(dp)+'%'; }
+function bps(x){ return Math.round(Math.abs(x)*10000); }
+function ago(ms){
+  const s = Math.max(0, Math.round((Date.now()-ms)/1000));
+  if(s<60) return s+'s ago'; if(s<3600) return Math.floor(s/60)+'m ago';
+  if(s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago';
+}
+function dur(ms){
+  const s = Math.max(0, Math.round(ms/1000));
+  if(s<60) return s+'s'; if(s<3600) return Math.floor(s/60)+'m '+(s%60)+'s';
+  if(s<86400) return Math.floor(s/3600)+'h '+Math.floor((s%3600)/60)+'m'; return Math.floor(s/86400)+'d '+Math.floor((s%86400)/3600)+'h';
+}
+const cls = x => x>0 ? 'pos' : x<0 ? 'neg' : '';
+const walletName = addr => (S.wallets.find(w=>w.addr===addr)||{}).label || short(addr);
+
+/* ---------- Coinbase mapping & rules ---------- */
+const isPerpName = c => !!c && !c.startsWith('@') && !c.startsWith('#') && !c.includes(':');
+function cbSymbol(hl){ return (/^k[A-Z0-9]/.test(hl) ? hl.slice(1) : hl).toUpperCase(); } // kPEPE -> PEPE
+const RH_COINS = ['AAVE','ADA','AERO','ALGO','APE','ARB','ASTER','ATOM','AVAX','AVNT','AXS','BAT','BCH','BERA','BILL','BIO','BNB','BONK','BTC','CASHCAT','CC','COMP','CRV','DOGE','DOT','EIGEN','ENA','ETC','ETH','FET','FLOKI','FLR','GRT','HBAR','HYPE','IMX','INJ','JTO','JUP','LDO','LINK','LIT','LTC','MANA','MEGA','MEW','MNT','MOODENG','MORPHO','NEAR','ONDO','OP','ORCA','PAXG','PENGU','PEPE','PNUT','POL','POPCAT','PYTH','QNT','RAY','RENDER','SEI','SHIB','SOL','SUI','SYRUP','TRUMP','UNI','W','WIF','WLD','WLFI','XCN','XLM','XPL','XRP','ZEC','ZORA','ZRX'];
+const isRH = () => S.settings.exchange === 'robinhood';
+const exName = () => isRH() ? 'Robinhood' : 'Coinbase';
+const effFee = () => isRH() ? S.settings.rhSpreadPct : S.settings.feePct;
+function cbCoins(){ if(isRH()) return RH_COINS; return S.cb.coins && S.cb.coins.length ? S.cb.coins : FALLBACK_CB; }
+function isListed(hl){ return isPerpName(hl) && cbCoins().includes(cbSymbol(hl)); }
+function isProtected(hl){ const s = cbSymbol(hl); return S.protected.some(p => p.coin === s); }
+function copyCheck(coin, dir){
+  if(!isPerpName(coin)) return {ok:false, why:'Not a crypto perp'};
+  if(dir < 0) return {ok:false, why:'Short, spot can’t short'};
+  if(!isListed(coin)) return {ok:false, why:'Not on '+exName()};
+  if(isProtected(coin) && S.settings.skipProtected) return {ok:false, why:'Do not touch', lock:true};
+  return {ok:true, why:'Copyable on '+exName()};
+}
+function sizeFor(theirPct){
+  const s = S.settings;
+  const k = s.sizeScale || 1;
+  let d = theirPct != null && isFinite(theirPct) ? theirPct * s.bankroll * k : s.maxPerTrade * k;
+  return Math.max(s.minPerTrade, Math.min(d, s.maxPerTrade));
+}
+async function loadCoinbase(force){
+  if(!force && S.cb.coins && Date.now() - S.cb.at < 864e5) return;
+  try{
+    const r = await fetch(CB_URL);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j = await r.json();
+    const set = new Set(j.filter(p => (p.quote_currency==='USD' || p.quote_currency==='USDC') && p.status==='online' && !p.trading_disabled)
+                         .map(p => String(p.base_currency).toUpperCase()));
+    S.cb = {coins:[...set].sort(), at:Date.now()};
+    live.cbErr = null;
+  }catch(e){ live.cbErr = e.message; }
+  persist();
+  if(S.tab==='rules') render();
+}
+
+/* ---------- fill processing ---------- */
+function kindOf(b, a){
+  const w = sgn(b), n = sgn(a);
+  if(w===0 && n!==0) return 'open';
+  if(w!==0 && n===0) return 'close';
+  if(w!==0 && n===-w) return 'flip';
+  return Math.abs(a) > Math.abs(b) ? 'add' : 'reduce';
+}
+function describe(ev){
+  if(!ev.perp) return {text: ev.dir || (ev.side==='B'?'Buy':'Sell'), kind:'other', dirSign: ev.side==='B'?1:-1};
+  const k = kindOf(ev.before, ev.after), L = x => x>0 ? 'long' : 'short';
+  switch(k){
+    case 'open':  return {text:'Opened '+L(ev.after), kind:k, dirSign:sgn(ev.after)};
+    case 'close': return {text:'Closed '+L(ev.before), kind:k, dirSign:sgn(ev.before)};
+    case 'flip':  return {text:'Flipped to '+L(ev.after), kind:k, dirSign:sgn(ev.after)};
+    case 'add':   return {text:'Added to '+L(ev.after), kind:k, dirSign:sgn(ev.after)};
+    default:      return {text:'Trimmed '+L(ev.before), kind:k, dirSign:sgn(ev.before)};
+  }
+}
+
+function processFills(w, fills){
+  const cur = S.cursor[w.addr];
+  const maxT = fills.reduce((m,f)=>Math.max(m,f.time), cur ? cur.t : 0);
+  if(!cur){
+    S.cursor[w.addr] = {t:maxT, tids:fills.filter(f=>f.time===maxT).map(f=>f.tid)};
+    return [];
+  }
+  const fresh = fills.filter(f => f.time > cur.t || (f.time===cur.t && !cur.tids.includes(f.tid)))
+                     .sort((a,b)=>a.time-b.time || a.tid-b.tid);
+  const touched = new Set();
+  for(const f of fresh) touched.add(handleFill(w, f));
+  const tids = new Set(maxT === cur.t ? cur.tids : []);
+  for(const f of fills) if(f.time === maxT) tids.add(f.tid);
+  S.cursor[w.addr] = {t:maxT, tids:[...tids].slice(-500)};
+  return [...touched];
+}
+
+function handleFill(w, f){
+  const sz = +f.sz, before = +f.startPosition, after = before + (f.side==='B' ? sz : -sz);
+  const mid = +live.mids[f.coin] || null;
+  const perp = !!mid && isPerpName(f.coin);
+  const key = w.addr+':'+f.oid+':'+f.coin;
+  let ev = S.feed.slice(0,60).find(e => e.key===key);
+  if(ev){
+    ev.px = (ev.px*ev.sz + +f.px*sz)/(ev.sz+sz); ev.sz += sz;
+    ev.after = after; ev.pnl += +f.closedPnl || 0; ev.lastTime = f.time;
+  }else{
+    ev = {key, addr:w.addr, coin:f.coin, dir:f.dir, side:f.side, px:+f.px, sz, before, after,
+          pnl:+f.closedPnl || 0, time:f.time, lastTime:f.time, detected:Date.now(), mid, perp, notified:false};
+    S.feed.unshift(ev);
+    if(S.feed.length>300) S.feed.length = 300;
+  }
+  if(perp){
+    const was = sgn(before), now = sgn(after);
+    if(was!==0 && now!==was) closePaper(w, f, mid);
+    if(now!==0 && now!==was) openPaper(w, f, mid, now, after);
+  }
+  return ev;
+}
+
+function openPaper(w, f, mid, dir, after){
+  if(S.paper.open.some(p => p.addr===w.addr && p.coin===f.coin)) return;
+  const st = live.state[w.addr];
+  const av = st && st.marginSummary ? +st.marginSummary.accountValue : 0;
+  const theirPct = av > 0 ? Math.abs(after) * (+f.px) / av : null;
+  const p = {addr:w.addr, coin:f.coin, dir, walletEntry:+f.px, copyEntry:mid, fillTime:f.time, copyTime:Date.now(), theirPct, size:0, skip:null};
+  const chk = copyCheck(f.coin, dir);
+  if(!chk.ok) p.skip = chk.why;
+  else if(S.paper.open.filter(q => q.size > 0).length >= S.settings.maxOpen) p.skip = 'Max open positions reached';
+  else p.size = sizeFor(theirPct);
+  S.paper.open.push(p);
+}
+function closePaper(w, f, mid){
+  const i = S.paper.open.findIndex(p => p.addr===w.addr && p.coin===f.coin);
+  if(i<0) return;
+  const p = S.paper.open.splice(i,1)[0];
+  p.walletExit = +f.px; p.copyExit = mid || +f.px; p.closeTime = Date.now();
+  p.walletRet = p.dir*(p.walletExit/p.walletEntry - 1);
+  p.copyRet   = p.dir*(p.copyExit/p.copyEntry - 1);
+  S.paper.closed.unshift(p);
+}
+function paperSize(p){ // older records predate sizing
+  if(p.size !== undefined) return p.size;
+  return copyCheck(p.coin, p.dir).ok ? sizeFor(null) : 0;
+}
+const netOf = r => r - 2*effFee()/100;
+
+/* ---------- wallet analysis (watchlist + screener) ---------- */
+function analyze(fills, st){
+  const out = {fills:fills.length, capped: fills.length >= 2000};
+  const exits = {}; let fees = 0, tMin = Infinity, tMax = 0, openN = 0, copyN = 0, longN = 0;
+  const openOids = new Set();
+  for(const f of fills){
+    fees += +f.fee || 0; tMin = Math.min(tMin, f.time); tMax = Math.max(tMax, f.time);
+    const p = +f.closedPnl; if(p) exits[f.oid] = (exits[f.oid]||0) + p;
+    const d = f.dir || '';
+    if(/^Open |>/.test(d)){
+      const n = +f.px * +f.sz; openN += n; openOids.add(f.oid);
+      const isLong = /Long$/.test(d);
+      if(isLong) longN += n;
+      if(isLong && isListed(f.coin)) copyN += n;
+    }
+  }
+  const arr = Object.values(exits), wins = arr.filter(x=>x>0).sort((a,b)=>b-a), losses = arr.filter(x=>x<0);
+  const gw = sum(wins), gl = -sum(losses);
+  out.n = arr.length;
+  out.days = fills.length ? (Date.now() - tMin)/864e5 : 0;
+  out.span = fills.length ? Math.max((tMax - tMin)/864e5, 1) : 1;
+  out.perDay = openOids.size / out.span;
+  out.winRate = arr.length ? wins.length/arr.length : null;
+  out.pf = gl ? gw/gl : (gw ? Infinity : null);
+  out.net = gw - gl - fees;
+  out.conc = gw ? sum(wins.slice(0,3))/gw : null;
+  out.copyPct = openN ? copyN/openN : null;
+  out.longPct = openN ? longN/openN : null;
+  const levs = st && st.assetPositions ? st.assetPositions.map(a => +((a.position.leverage||{}).value || 0)) : [];
+  out.maxLev = levs.length ? Math.max(...levs) : null;
+  out.fails = [];
+  if(!out.capped && out.days < FIT.days) out.fails.push('Only '+Math.floor(out.days)+'d history');
+  if(out.maxLev != null && out.maxLev > FIT.maxLev) out.fails.push(out.maxLev+'× leverage');
+  if(out.copyPct == null || out.copyPct < FIT.copy) out.fails.push('Mostly uncopyable');
+  if(out.perDay > FIT.perDay) out.fails.push('Trades too often');
+  return out;
+}
+
+/* ---------- polling ---------- */
+const STATS_EVERY = 30*60*1000; // full history (heavy) at most every 30 min per wallet
+async function poll(){
+  if(live.polling) return;
+  if(Date.now() < (live.rateLimitedUntil||0)){ live.pollStart = Date.now(); live.error = 'Hyperliquid rate limit hit. Pausing a minute; if this keeps happening, raise “Check every” on the Rules tab.'; renderStatus(); return; }
+  live.polling = true; live.pollStart = Date.now(); renderStatus();
+  const newEvents = [];
+  try{
+    live.mids = await info({type:'allMids'});
+    live.statsAt ||= {};
+    let heavy = 0;
+    for(const w of S.wallets){
+      try{
+        const st = await info({type:'clearinghouseState', user:w.addr});
+        live.state[w.addr] = st;
+        const cur = S.cursor[w.addr];
+        const needFull = !cur || ((!live.statsAt[w.addr] || Date.now() - live.statsAt[w.addr] > STATS_EVERY) && heavy < 1);
+        let fills;
+        if(needFull){
+          heavy++;
+          fills = await info({type:'userFills', user:w.addr});
+          live.stats[w.addr] = analyze(fills, st); live.statsAt[w.addr] = Date.now();
+        }else{
+          fills = await info({type:'userFillsByTime', user:w.addr, startTime:cur.t});
+        }
+        newEvents.push(...processFills(w, fills));
+      }catch(e){
+        if(e.rateLimited){ live.error = e.message; break; }
+        live.state[w.addr] = {error:e.message};
+      }
+      await sleep(250);
+    }
+    live.error = null; live.lastPoll = Date.now();
+  }catch(e){
+    live.error = e.message === 'Failed to fetch' ? 'Can’t reach Hyperliquid. Check your connection, or open this file directly in a desktop browser rather than a preview.' : e.message;
+  }
+  live.polling = false;
+  for(const ev of newEvents) maybeNotify(ev);
+  persist();
+  if(S.tab !== 'discover' && S.tab !== 'rules') render(); else renderStatus();
+}
+
+function maybeNotify(ev){
+  const d = describe(ev);
+  if(ev.notified || !['open','close','flip'].includes(d.kind)) return;
+  ev.notified = true;
+  if(!S.settings.notify) return;
+  try{
+    if('Notification' in window && Notification.permission==='granted')
+      new Notification(ev.coin+': '+d.text, {body: walletName(ev.addr)+' at '+px(ev.px)+' ('+usd(ev.px*ev.sz)+')'});
+  }catch(e){}
+}
+
+setInterval(() => {
+  if(!live.polling && S.wallets.length && Date.now() - live.pollStart >= S.settings.interval*1000) poll();
+  renderStatus();
+}, 1000);
+
+/* ---------- leaderboard & screener ---------- */
+async function loadLB(){
+  live.lbLoading = true; live.lbErr = null; render();
+  try{
+    const r = await fetch(LB_URL);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const j = await r.json();
+    live.lb = (j.leaderboardRows||[]).map(r => ({
+      addr: String(r.ethAddress).toLowerCase(), name: r.displayName, av: +r.accountValue,
+      perf: Object.fromEntries((r.windowPerformances||[]).map(([k,v]) => [k, {pnl:+v.pnl, roi:+v.roi, vlm:+v.vlm}]))
+    }));
+  }catch(e){
+    live.lbErr = 'Couldn’t load the leaderboard ('+e.message+'). You can still paste addresses on the Watchlist tab.';
+  }
+  live.lbLoading = false; render();
+}
+function lbRows(){
+  const f = live.lbf;
+  const g = (r,w) => r.perf[w] || {pnl:0, roi:0, vlm:0};
+  let rows = live.lb.filter(r => {
+    const p = g(r, f.win);
+    if(r.av < f.minAv || (f.maxAv && r.av > f.maxAv)) return false;
+    if(p.roi*100 < f.minRoi) return false;
+    if(f.maxTurn && r.av > 0 && p.vlm/r.av > f.maxTurn) return false;
+    if(f.consistent && !(g(r,'week').pnl>0 && g(r,'month').pnl>0 && g(r,'allTime').pnl>0)) return false;
+    return true;
+  });
+  const fitScore = r => { const d = live.deep[r.addr]; if(!d || d.loading || d.error) return -1; return (d.fails.length ? 0 : 10) + (d.copyPct || 0); };
+  rows.sort((a,b) => f.sort==='fit' ? fitScore(b) - fitScore(a)
+                   : f.sort==='roi' ? g(b,f.win).roi - g(a,f.win).roi : g(b,f.win).pnl - g(a,f.win).pnl);
+  return {total: rows.length, rows: rows.slice(0,50)};
+}
+async function deepCheck(){
+  if(!live.lb) return;
+  live.deepRunning = true; live.deepStop = false; renderLBTable();
+  const targets = lbRows().rows.slice(0,30);
+  for(const r of targets){
+    if(live.deepStop) break;
+    const d = live.deep[r.addr];
+    if(d && !d.error && !d.loading) continue;
+    live.deep[r.addr] = {loading:true}; renderLBTable();
+    try{
+      const [fills, st] = await Promise.all([info({type:'userFills', user:r.addr}), info({type:'clearinghouseState', user:r.addr})]);
+      live.deep[r.addr] = analyze(fills, st);
+    }catch(e){
+      if(e.rateLimited){ delete live.deep[r.addr]; renderLBTable(); await sleep(65000); if(live.deepStop) break; targets.push(r); continue; }
+      live.deep[r.addr] = {error:e.message};
+    }
+    renderLBTable();
+    await sleep(5000); // full histories are heavy; keeps the screener under Hyperliquid's limit
+  }
+  live.deepRunning = false; renderLBTable();
+}
+
+/* ---------- actions ---------- */
+function addWallet(addr, label){
+  addr = (addr||'').trim().toLowerCase();
+  if(!/^0x[a-f0-9]{40}$/.test(addr)) return 'That isn’t a valid address. It should start with 0x and be 42 characters long.';
+  if(S.wallets.some(w=>w.addr===addr)) return 'You’re already watching that wallet.';
+  S.wallets.push({addr, label:(label||'').trim(), added:Date.now()});
+  persist(); live.pollStart = 0; poll();
+  return null;
+}
+function removeWallet(addr){
+  S.wallets = S.wallets.filter(w=>w.addr!==addr);
+  delete S.cursor[addr]; delete live.state[addr]; delete live.stats[addr];
+  S.paper.open = S.paper.open.filter(p=>p.addr!==addr);
+  persist(); render();
+}
+function addProtected(coin, amount, note){
+  coin = (coin||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(!coin) return 'Enter a coin symbol, like BTC.';
+  if(S.protected.some(p=>p.coin===coin)) return coin+' is already on your do-not-touch list.';
+  S.protected.push({coin, amount:(amount||'').trim(), note:(note||'').trim(), added:Date.now()});
+  persist(); return null;
+}
+function exportCsv(){
+  const head = ['wallet','label','coin','side','coinbase_copy','skip_reason','size_usd','wallet_entry','copy_entry','wallet_exit','copy_exit','wallet_ret','copy_ret','copy_ret_after_fees','entry_lag_s','opened','closed'];
+  const lines = S.paper.closed.map(p => { const sz = paperSize(p); return [p.addr, walletName(p.addr), p.coin, p.dir>0?'long':'short', sz>0?'yes':'no', p.skip||'', sz.toFixed(2),
+    p.walletEntry, p.copyEntry, p.walletExit, p.copyExit, p.walletRet.toFixed(6), p.copyRet.toFixed(6), netOf(p.copyRet).toFixed(6),
+    Math.round((p.copyTime-p.fillTime)/1000), new Date(p.copyTime).toISOString(), new Date(p.closeTime).toISOString()].map(v=>String(v).includes(',')?'"'+v+'"':v).join(','); });
+  const blob = new Blob([[head.join(','), ...lines].join('\n')], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'copy-test.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+
+function exportConfig(){
+  const s = S.settings;
+  const cfg = {wallets: S.wallets.map(w => ({addr:w.addr, label:w.label||''})),
+    protected: S.protected.map(p => p.coin), skipProtected: s.skipProtected,
+    bankroll: s.bankroll, maxPerTrade: s.maxPerTrade, minPerTrade: s.minPerTrade, maxOpen: s.maxOpen,
+    feePct: s.feePct, intervalSec: s.interval, maxLagSec: 600, port: 8002,
+    ntfyTopic: s.ntfyTopic || '', notifySkips: !!s.notifySkips,
+    joinExisting: !!s.joinExisting, maxChasePct: s.maxChasePct, maxDipPct: s.maxDipPct, maxJoinPct: s.maxJoinPct, maxPerTraderPct: s.maxPerTraderPct, rebalanceUsd: s.rebalanceUsd, skipAvgDown: !!s.skipAvgDown,
+    exchange: s.exchange || 'coinbase', rhSpreadPct: s.rhSpreadPct, maxPerCoin: s.maxPerCoin, sizeScale: s.sizeScale || 1};
+  const blob = new Blob([JSON.stringify(cfg, null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'config.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ---------- rendering ---------- */
+function renderStatus(){
+  const el = document.getElementById('status');
+  el.className = 'status' + (live.error ? ' err' : live.polling ? ' busy' : '');
+  if(!S.wallets.length){ el.innerHTML = '<span class="dot"></span>Add a wallet to start watching'; return; }
+  const next = Math.max(0, Math.ceil((live.pollStart + S.settings.interval*1000 - Date.now())/1000));
+  let t = live.polling ? 'Checking '+S.wallets.length+' wallet'+(S.wallets.length>1?'s':'')+'…'
+        : live.lastPoll ? 'Updated '+ago(live.lastPoll)+', next check in '+next+'s' : 'Waiting for first check';
+  el.innerHTML = '<span class="dot"></span>'+esc(t) + (live.error ? '<span class="errmsg">'+esc(live.error)+'</span>' : '');
+}
+
+function copyTag(coin, dir){
+  const c = copyCheck(coin, dir);
+  return `<span class="tag ${c.ok?'ok':c.lock?'lock':'no'}">${c.ok?exName()+': would copy':exName()+': skip, '+esc(c.why.charAt(0).toLowerCase()+c.why.slice(1))}</span>`;
+}
+
+function viewFeed(){
+  if(!S.wallets.length) return `<div class="empty"><strong>No wallets yet</strong>Add traders on the Watchlist tab or pick some from Find traders. New fills appear here as they happen.</div>`;
+  if(!S.feed.length) return `<div class="empty"><strong>Watching ${S.wallets.length} wallet${S.wallets.length>1?'s':''}</strong>No new fills since you started. Trades already open when you added a wallet count as history, so this fills up as they trade.</div>`;
+  const shown = S.settings.hideNonPerp ? S.feed.filter(ev => ev.perp) : S.feed;
+  const hidden = S.feed.length - shown.length;
+  const bar = `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px"><label class="chk"><input type="checkbox" id="setHideNonPerp" ${S.settings.hideNonPerp?'checked':''}> Hide spot, stock and outcome fills</label>${S.settings.hideNonPerp && hidden ? `<span class="muted" style="font-size:14px">${hidden} hidden</span>` : ''}</div>`;
+  if(!shown.length) return bar + `<div class="empty"><strong>Nothing to show</strong>All recent fills are spot, stock or outcome trades the bot can’t copy.</div>`;
+  return bar + '<div class="feed">' + shown.slice(0,120).map(ev => {
+    const d = describe(ev), major = ['open','close','flip'].includes(d.kind);
+    const tradeDir = ev.side==='B' ? 1 : -1;
+    const drift = ev.mid ? tradeDir*(ev.mid - ev.px)/ev.px : null;
+    const lag = ev.detected - ev.lastTime;
+    const driftTxt = drift==null ? '' : drift>0.00005
+      ? `<span class="worse">${bps(drift)} bps worse for you</span>`
+      : drift < -0.00005 ? `<span class="better">${bps(drift)} bps better for you</span>` : `<span>Same price for you</span>`;
+    const showTag = ev.perp && ['open','flip'].includes(d.kind);
+    return `<article class="ticket ${d.dirSign>0?'l':d.dirSign<0?'s':''} ${major?'':'minor'}">
+      <div class="rail"></div>
+      <div class="body">
+        <div class="coin">${esc(ev.coin)}</div>
+        <div class="what">${esc(d.text)}</div>
+        <div class="when">${ago(ev.lastTime)}</div>
+        <div class="who">${esc(walletName(ev.addr))} ${showTag ? copyTag(ev.coin, d.dirSign) : ''}</div>
+        <div class="nums">
+          <span>Size <b>${usd(ev.px*ev.sz)}</b></span>
+          <span>Their price <b>${px(ev.px)}</b></span>
+          ${ev.mid ? `<span>Price when caught <b>${px(ev.mid)}</b></span>` : ''}
+          <span>Caught ${dur(lag)} after fill</span>
+          ${driftTxt}
+          ${ev.pnl ? `<span>Realized <b class="${cls(ev.pnl)}">${usd(ev.pnl,true)}</b></span>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }).join('') + '</div>';
+}
+
+function statsLine(stat){
+  return `<div class="stats">
+    <span>${exName()}-copyable <b class="${stat.copyPct!=null && stat.copyPct<FIT.copy?'warn':''}">${stat.copyPct==null?'–':Math.round(stat.copyPct*100)+'%'}</b></span>
+    <span>Win rate <b>${stat.winRate==null?'–':Math.round(stat.winRate*100)+'%'}</b></span>
+    <span>Profit factor <b>${stat.pf==null?'–':stat.pf===Infinity?'∞':stat.pf.toFixed(2)}</b></span>
+    <span>Net after fees <b class="${cls(stat.net)}">${usd(stat.net,true)}</b></span>
+    <span>Top 3 wins share <b class="${stat.conc>0.6?'warn':''}">${stat.conc==null?'–':Math.round(stat.conc*100)+'%'}</b></span>
+    <span>${stat.perDay.toFixed(1)} trades/day over ${stat.capped?'≥':''}${Math.floor(stat.days)}d</span></div>`;
+}
+
+function viewWatch(){
+  let h = `<div class="panel"><form id="addForm" class="row">
+      <label class="f" style="flex:2 1 260px">Wallet address<input type="text" name="addr" placeholder="0x…" autocomplete="off" spellcheck="false"></label>
+      <label class="f" style="flex:1 1 140px">Nickname (optional)<input type="text" name="label" placeholder="e.g. BTC swing guy"></label>
+      <button class="btn" type="submit">Watch wallet</button>
+    </form><p class="note" id="addErr" role="alert"></p>
+    <p class="note">Picked ${S.wallets.length} of ${PICK_TARGET}. ${S.wallets.length>PICK_TARGET?'<span class="warn">That’s more than the plan calls for. Trim the weakest once the copy test has data.</span>':''}</p></div>`;
+  if(!S.wallets.length){
+    h += `<div class="empty" style="margin-top:14px"><strong>Nothing on your watchlist</strong>Use Find traders to screen the leaderboard, or paste an address above.</div>`;
+  }
+  h += '<div style="margin-top:14px">';
+  for(const w of S.wallets){
+    const st = live.state[w.addr], stat = live.stats[w.addr];
+    const positions = st && st.assetPositions ? st.assetPositions.map(a=>a.position) : [];
+    h += `<section class="card"><header>
+        <div><div class="name">${esc(w.label || short(w.addr))}</div>
+        <a class="mono muted" href="https://hyperdash.info/trader/${w.addr}" target="_blank" rel="noopener">${short(w.addr)}</a></div>
+        <div style="text-align:right"><div class="av">${st && st.marginSummary ? usd(+st.marginSummary.accountValue) : '–'}</div><div class="muted" style="font-size:13px">Account value</div></div>
+      </header>`;
+    if(st && st.error) h += `<p class="note neg">Couldn’t load this wallet: ${esc(st.error)}</p>`;
+    if(stat) h += statsLine(stat);
+    if(positions.length){
+      h += `<div class="scroll"><table><thead><tr><th>Coin</th><th>Side</th><th class="r">Size</th><th class="r">Entry</th><th class="r">Mark</th><th class="r">Unrealized</th><th class="r">Lev</th><th>Coinbase</th></tr></thead><tbody>` +
+        positions.map(p => { const szi=+p.szi, m=+live.mids[p.coin]; return `<tr>
+          <td><b>${esc(p.coin)}</b></td><td class="${szi>0?'side-l':'side-s'}">${szi>0?'Long':'Short'}</td>
+          <td class="r">${usd(+p.positionValue)}</td><td class="r">${px(+p.entryPx)}</td><td class="r">${m?px(m):'–'}</td>
+          <td class="r ${cls(+p.unrealizedPnl)}">${usd(+p.unrealizedPnl,true)}</td>
+          <td class="r">${p.leverage ? p.leverage.value+'×' : '–'}</td><td>${copyTag(p.coin, sgn(szi))}</td></tr>`; }).join('') +
+        `</tbody></table></div>`;
+    }else if(st && !st.error){
+      h += `<p class="note">No open positions.</p>`;
+    }
+    h += `<div class="row" style="margin-top:10px;justify-content:flex-end">
+        <button class="btn ghost small" data-act="rename" data-addr="${w.addr}">Rename</button>
+        <button class="btn danger small" data-act="remove" data-addr="${w.addr}">Stop watching</button></div></section>`;
+  }
+  return h + '</div>';
+}
+
+function viewDiscover(){
+  const f = live.lbf;
+  let h = `<div class="panel">
+    <p class="note" style="margin:0 0 12px">Step 1 narrows the leaderboard to normal-sized, consistently profitable traders. Step 2 checks each one’s actual trades: how much of what they do you could copy on Coinbase, how long they’ve traded, their leverage, and how often they trade.</p>
+    <div class="row">
+      <label class="f">Judge by<select id="lbWin">${[['week','Past week'],['month','Past month'],['allTime','All time']].map(([v,t])=>`<option value="${v}" ${f.win===v?'selected':''}>${t}</option>`).join('')}</select></label>
+      <label class="f">Min account ($)<input type="number" id="lbAv" value="${f.minAv}" style="width:120px"></label>
+      <label class="f">Max account ($)<input type="number" id="lbMaxAv" value="${f.maxAv}" style="width:130px"></label>
+      <label class="f">Min ROI (%)<input type="number" id="lbRoi" value="${f.minRoi}" style="width:90px"></label>
+      <label class="f">Max turnover (× account)<input type="number" id="lbTurn" value="${f.maxTurn}" style="width:110px"></label>
+      <label class="f">Sort by<select id="lbSort"><option value="pnl" ${f.sort==='pnl'?'selected':''}>Profit</option><option value="roi" ${f.sort==='roi'?'selected':''}>ROI</option><option value="fit" ${f.sort==='fit'?'selected':''}>Coinbase fit</option></select></label>
+      <label class="chk"><input type="checkbox" id="lbCons" ${f.consistent?'checked':''}> Profitable on week, month and all time</label>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn" data-act="loadlb" ${live.lbLoading?'disabled':''}>${live.lbLoading?'Loading leaderboard…':live.lb?'1. Reload leaderboard':'1. Load leaderboard'}</button>
+      <button class="btn ghost" data-act="deep" ${!live.lb||live.deepRunning?'disabled':''}>${live.deepRunning?'Checking trades…':'2. Check top 30 in detail'}</button>
+      ${live.deepRunning?'<button class="btn danger" data-act="deepstop">Stop</button>':''}
+    </div>
+    <p class="note">The detail check pulls each trader’s full history, which is heavy on Hyperliquid’s rate limit, so it goes one trader every 5 seconds (about 3 minutes for 30). A good fit has ${FIT.days}+ days of history, ${FIT.maxLev}× leverage or less, at least ${Math.round(FIT.copy*100)}% of trades copyable on Coinbase, and ${FIT.perDay} or fewer trades a day. Picked ${S.wallets.length} of ${PICK_TARGET}.</p>
+  </div>`;
+  if(live.lbErr) h += `<p class="note neg">${esc(live.lbErr)}</p>`;
+  return h + '<div id="lbTable" style="margin-top:14px"></div>';
+}
+function fitCell(addr){
+  const d = live.deep[addr];
+  if(!d) return '<span class="muted">–</span>';
+  if(d.loading) return '<span class="muted">Checking…</span>';
+  if(d.error) return '<span class="neg">Couldn’t check</span>';
+  const head = d.fails.length ? `<span class="tag no">${esc(d.fails.join(', '))}</span>` : '<span class="tag ok">Good fit</span>';
+  return `${head}<span class="sm">${d.copyPct==null?'–':Math.round(d.copyPct*100)+'%'} copyable, ${d.capped?'≥':''}${Math.floor(d.days)}d, ${d.perDay.toFixed(1)}/day, ${d.maxLev==null?'no open pos':d.maxLev+'× max'}</span>`;
+}
+function renderLBTable(){
+  const el = document.getElementById('lbTable'); if(!el) return;
+  const btns = document.querySelector('[data-act="deep"]');
+  if(btns){ btns.disabled = !live.lb || live.deepRunning; btns.textContent = live.deepRunning ? 'Checking trades…' : '2. Check top 30 in detail'; }
+  if(!live.lb){ el.innerHTML = live.lbLoading ? '<p class="note">The leaderboard is a large download and can take a few seconds.</p>' : ''; return; }
+  const {total, rows} = lbRows(), w = live.lbf.win;
+  if(!rows.length){ el.innerHTML = '<div class="empty"><strong>No traders match</strong>Loosen the filters, starting with minimum ROI or the consistency box.</div>'; return; }
+  el.innerHTML = `<p class="note" style="margin-bottom:8px">${total} of ${live.lb.length} traders match${total>50?', showing the top 50':''}.</p>
+  <div class="scroll"><table><thead><tr><th>Trader</th><th class="r">Account</th><th class="r">Profit</th><th class="r">ROI</th><th class="r">Turnover</th><th class="r">All-time</th><th>Coinbase fit</th><th></th></tr></thead><tbody>` +
+  rows.map(r => { const p = r.perf[w]||{}, at = r.perf.allTime||{}, watching = S.wallets.some(x=>x.addr===r.addr);
+    return `<tr><td>${r.name?esc(r.name)+'<br>':''}<a class="mono muted" href="https://hyperdash.info/trader/${r.addr}" target="_blank" rel="noopener">${short(r.addr)}</a></td>
+      <td class="r">${usd(r.av)}</td><td class="r ${cls(p.pnl)}">${usd(p.pnl,true)}</td><td class="r ${cls(p.roi)}">${pct(p.roi,1)}</td>
+      <td class="r">${r.av?Math.round(p.vlm/r.av)+'×':'–'}</td><td class="r ${cls(at.pnl)}">${usd(at.pnl,true)}</td>
+      <td>${fitCell(r.addr)}</td>
+      <td class="r">${watching?'<span class="muted">Watching</span>':`<button class="btn ghost small" data-act="watchlb" data-addr="${r.addr}" data-name="${esc(r.name||'')}">Watch</button>`}</td></tr>`;
+  }).join('') + '</tbody></table></div>';
+}
+
+function viewPaper(){
+  const s = S.settings, cbView = s.copyView === 'coinbase';
+  const allC = S.paper.closed, allO = S.paper.open;
+  const C = cbView ? allC.filter(p => paperSize(p) > 0) : allC;
+  const O = cbView ? allO.filter(p => paperSize(p) > 0) : allO;
+  let h = `<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px">
+    <div class="seg" role="group" aria-label="Which trades to count">
+      <button data-act="view" data-v="coinbase" aria-pressed="${cbView}">What you could copy on ${exName()}</button>
+      <button data-act="view" data-v="all" aria-pressed="${!cbView}">Everything they did</button>
+    </div></div>
+    <p class="note" style="margin:0 0 14px">${cbView
+      ? `Longs on ${exName()}-listed coins only, sized for a ${usd(s.bankroll)} account (their % of account, capped at ${usd(s.maxPerTrade)}, at most ${s.maxOpen} open), entered when this app noticed, with ${effFee()}% ${isRH()?'spread':'fees'} on each side. Do-not-touch coins are ${s.skipProtected?'skipped':'allowed'}.`
+      : `Every position a watched wallet opened, copied late at the price when this app noticed. No sizing limits; returns shown before and after fees.`}</p>`;
+  if(C.length){
+    const nets = C.map(p => netOf(p.copyRet));
+    const dollars = cbView ? sum(C.map(p => netOf(p.copyRet) * paperSize(p))) : null;
+    const avgN = sum(nets)/C.length, avgW = sum(C.map(p=>p.walletRet))/C.length;
+    const wins = nets.filter(x=>x>0).length;
+    h += `<div class="figs">
+      ${cbView ? `<div class="fig"><div class="big ${cls(dollars)}">${usd(dollars,true)}</div><p>Your P&amp;L after fees on ${usd(s.bankroll)}</p></div>` : ''}
+      <div class="fig"><div class="big">${Math.round(wins/C.length*100)}%</div><p>Copies that made money after fees, ${C.length} closed</p></div>
+      <div class="fig"><div class="big ${cls(avgN)}">${pct(avgN)}</div><p>Your average per trade after fees</p></div>
+      <div class="fig"><div class="big ${cls(avgW)}">${pct(avgW)}</div><p>Their average per trade</p></div>
+    </div>`;
+    const by = {};
+    for(const p of C){ (by[p.addr] ||= []).push(p); }
+    const allBy = {};
+    for(const p of allC){ allBy[p.addr] = (allBy[p.addr]||0) + 1; }
+    h += `<h2>By wallet</h2><div class="scroll"><table><thead><tr><th>Wallet</th><th class="r">Trades</th>${cbView?'<th class="r">Copyable</th>':''}<th class="r">Their avg</th><th class="r">Your avg after fees</th><th class="r">Lag + fee cost</th>${cbView?'<th class="r">Your P&amp;L</th>':''}</tr></thead><tbody>` +
+      Object.entries(by).sort((a,b)=> sum(b[1].map(p=>netOf(p.copyRet))) - sum(a[1].map(p=>netOf(p.copyRet)))).map(([a,ps]) => {
+        const n = sum(ps.map(p=>netOf(p.copyRet)))/ps.length, wv = sum(ps.map(p=>p.walletRet))/ps.length;
+        return `<tr><td>${esc(walletName(a))}</td><td class="r">${ps.length}</td>${cbView?`<td class="r">${Math.round(ps.length/(allBy[a]||ps.length)*100)}%</td>`:''}
+        <td class="r ${cls(wv)}">${pct(wv)}</td><td class="r ${cls(n)}">${pct(n)}</td><td class="r">${Math.round((wv-n)*10000)} bps</td>
+        ${cbView?`<td class="r ${cls(n)}">${usd(sum(ps.map(p=>netOf(p.copyRet)*paperSize(p))),true)}</td>`:''}</tr>`; }).join('') +
+      `</tbody></table></div>`;
+  }else{
+    h += `<div class="empty"><strong>No finished copies yet</strong>Results show up here once a watched wallet opens and then closes a${cbView?' copyable':''} position while this page is open.</div>`;
+  }
+  h += `<h2>Open copies</h2>`;
+  if(O.length){
+    h += `<div class="scroll"><table><thead><tr><th>Coin</th><th>Wallet</th><th>Side</th>${cbView?'<th class="r">Your size</th>':'<th>'+exName()+'</th>'}<th class="r">Their entry</th><th class="r">Your entry</th><th class="r">Entry lag</th><th class="r">Mark</th><th class="r">You now, after fees</th></tr></thead><tbody>` +
+      O.map(p => { const m=+live.mids[p.coin], r = m ? netOf(p.dir*(m/p.copyEntry-1)) : null, sz = paperSize(p); return `<tr>
+        <td><b>${esc(p.coin)}</b></td><td>${esc(walletName(p.addr))}</td><td class="${p.dir>0?'side-l':'side-s'}">${p.dir>0?'Long':'Short'}</td>
+        ${cbView?`<td class="r">${usd(sz)}</td>`:`<td>${sz>0?'<span class="tag ok">Copied</span>':`<span class="tag ${p.skip==='Do not touch'?'lock':'no'}">${esc(p.skip||'Skipped')}</span>`}</td>`}
+        <td class="r">${px(p.walletEntry)}</td><td class="r">${px(p.copyEntry)}</td><td class="r">${dur(p.copyTime-p.fillTime)}</td>
+        <td class="r">${m?px(m):'–'}</td><td class="r ${cls(r)}">${pct(r)}</td></tr>`; }).join('') + `</tbody></table></div>`;
+  }else h += `<p class="note">None right now.</p>`;
+  if(C.length){
+    h += `<h2>Closed copies</h2><div class="scroll"><table><thead><tr><th>Coin</th><th>Wallet</th><th>Side</th><th class="r">Held</th><th class="r">Theirs</th><th class="r">Yours after fees</th>${cbView?'<th class="r">$</th>':''}<th class="r">Closed</th></tr></thead><tbody>` +
+      C.slice(0,100).map(p => { const n = netOf(p.copyRet); return `<tr><td><b>${esc(p.coin)}</b></td><td>${esc(walletName(p.addr))}</td><td class="${p.dir>0?'side-l':'side-s'}">${p.dir>0?'Long':'Short'}</td>
+        <td class="r">${dur(p.closeTime-p.copyTime)}</td><td class="r ${cls(p.walletRet)}">${pct(p.walletRet)}</td><td class="r ${cls(n)}">${pct(n)}</td>
+        ${cbView?`<td class="r ${cls(n)}">${usd(n*paperSize(p),true)}</td>`:''}<td class="r">${ago(p.closeTime)}</td></tr>`; }).join('') +
+      `</tbody></table></div>`;
+  }
+  h += `<div class="row" style="margin-top:18px"><button class="btn ghost" data-act="csv" ${allC.length?'':'disabled'}>Export closed copies as CSV</button>
+        <button class="btn danger" data-act="resetpaper">Clear copy test</button></div>`;
+  return h;
+}
+
+function viewRules(){
+  const s = S.settings;
+  const cbStatus = S.cb.coins && S.cb.coins.length
+    ? `${S.cb.coins.length} coins, updated ${ago(S.cb.at)}`
+    : `<span class="warn">Using a built-in list of ${FALLBACK_CB.length} major coins because Coinbase’s live list didn’t load${live.cbErr?' ('+esc(live.cbErr)+')':''}.</span>`;
+  return `
+  <section class="lockbox">
+    <h2>Do not touch</h2>
+    <p class="note" style="margin-top:0">Coins you’re holding long-term. The agent never sells these holdings, and by default never trades these coins at all.</p>
+    <div class="chips">${S.protected.length ? S.protected.map(p => `<span class="chip">${esc(p.coin)}${p.amount?`<span class="amt">${esc(p.amount)}</span>`:''}${p.note?`<span class="amt">${esc(p.note)}</span>`:''}<button data-act="unprotect" data-coin="${esc(p.coin)}" aria-label="Remove ${esc(p.coin)} from do not touch" title="Remove">×</button></span>`).join('') : '<span class="muted">Nothing protected yet.</span>'}</div>
+    <form id="protForm" class="row">
+      <label class="f">Coin<input type="text" name="coin" placeholder="BTC" style="width:110px" autocomplete="off"></label>
+      <label class="f">Amount you hold (optional)<input type="text" name="amount" placeholder="0.25" style="width:160px"></label>
+      <label class="f" style="flex:1 1 160px">Note (optional)<input type="text" name="note" placeholder="Long-term hold"></label>
+      <button class="btn" type="submit">Protect coin</button>
+    </form>
+    <p class="note" id="protErr" role="alert"></p>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="setSkipProt" ${s.skipProtected?'checked':''}> Never copy trades in these coins</label>
+    <p class="note">If you turn this off, the agent may trade these coins but can only ever sell the amount it bought itself. Your own holdings stay off-limits either way.</p>
+    <p class="note"><b>Before going live:</b> give the agent its own ${isRH()?'Robinhood account or':'Coinbase'} portfolio funded with only the trading money, and create the API key for that portfolio alone with trade permission and no withdrawals. Then your long-term coins aren’t reachable by the key at all, which is stronger protection than any rule in this app.</p>
+  </section>
+
+  <section class="panel" style="margin-top:14px">
+    <h2>Paper bot</h2>
+    <p class="note" style="margin-top:0">Downloads config.json for the background paper bot: your ${S.wallets.length} watched wallets, do-not-touch coins, sizing and fees. Save it next to paper-bot.mjs. The bot rereads it every check, so re-export whenever you change your picks or rules.</p>
+    <div class="row" style="margin-top:10px">
+      <label class="f" style="flex:1 1 220px">Phone alert topic (ntfy)<input type="text" id="setNtfy" value="${esc(S.settings.ntfyTopic)}" placeholder="rick-paper-7f3k9q" autocomplete="off" spellcheck="false"></label>
+      <label class="chk"><input type="checkbox" id="setNtfySkips" ${S.settings.notifySkips?'checked':''}> Also alert on skipped signals</label>
+      <button class="btn" data-act="exportcfg" ${S.wallets.length?'':'disabled'}>Export config.json</button></div>
+    <p class="note">Anyone who knows the topic name can read it, so make it long and random.</p>
+    <div class="row" style="margin-top:12px">
+      <label class="chk"><input type="checkbox" id="setJoin" ${S.settings.joinExisting?'checked':''}> Join positions they already hold</label>
+      <label class="f">Don’t chase past their entry by more than (%)<input type="number" id="setChase" min="0" step="0.5" value="${S.settings.maxChasePct}" style="width:110px"></label>
+      <label class="f">Don’t join if price is below their entry by more than (%)<input type="number" id="setDip" min="0" step="0.5" value="${S.settings.maxDipPct}" style="width:110px"></label>
+      <label class="f">Joined positions may use at most (% of money)<input type="number" id="setJoinPct" min="0" max="100" step="5" value="${S.settings.maxJoinPct}" style="width:110px"></label>
+      <label class="f">Follow adds and trims of at least ($)<input type="number" id="setRebal" min="5" value="${S.settings.rebalanceUsd}" style="width:110px"></label>
+      <label class="chk"><input type="checkbox" id="setAvgDown" ${S.settings.skipAvgDown?'checked':''}> Skip adds while they’re losing</label>
+    </div>
+    <p class="note">Joining only happens near their entry: no more than the chase limit above it, and no more than the dip limit below it (below means their trade is already losing). The join budget keeps the rest of your cash free for brand-new positions, which are the stronger signal.</p>
+    <p class="note">The bot keeps your position proportional to theirs: it buys more when they add and sells part when they trim, ignoring changes smaller than the amount above so fees don’t pile up.</p>
+  </section>
+
+  <div class="grid2" style="margin-top:14px">
+    <section class="panel">
+      <h2>Account and sizing</h2>
+      <div class="row">
+        <label class="f">Trading money ($)<input type="number" id="setBankroll" min="50" value="${s.bankroll}" style="width:120px"></label>
+        <label class="f">Max per trade ($)<input type="number" id="setMaxTrade" min="5" value="${s.maxPerTrade}" style="width:120px"></label>
+        <label class="f">Min per trade ($)<input type="number" id="setMinTrade" min="1" value="${s.minPerTrade}" style="width:110px"></label>
+        <label class="f">Max open positions<input type="number" id="setMaxOpen" min="1" max="30" value="${s.maxOpen}" style="width:110px"></label>
+        <label class="f">Max per trader (% of money)<input type="number" id="setTraderPct" min="5" max="100" step="5" value="${s.maxPerTraderPct}" style="width:110px"></label>
+        <label class="f">Size multiplier<input type="number" id="setSizeScale" min="0.1" max="3" step="0.1" value="${s.sizeScale}" style="width:110px"></label>
+      </div>
+      <p class="note">Each copy starts at the trader’s share of their account, times the size multiplier, then can grow with their adds up to your max per trade. Example: if they put 10% of their account into BTC, you start with ${usd(Math.max(s.minPerTrade, Math.min(0.1*s.bankroll*(s.sizeScale||1), s.maxPerTrade)))}.</p>
+    </section>
+    <section class="panel">
+      <h2>Exchange and costs</h2>
+      <div class="row">
+        <label class="f">Copy trades on<select id="setExchange"><option value="coinbase" ${!isRH()?'selected':''}>Coinbase</option><option value="robinhood" ${isRH()?'selected':''}>Robinhood</option></select></label>
+        ${isRH()
+          ? `<label class="f">Robinhood spread per side (%)<input type="number" id="setRhSpread" min="0" step="0.05" value="${s.rhSpreadPct}" style="width:120px"></label>`
+          : `<label class="f">Coinbase fee per side (%)<input type="number" id="setFee" min="0" step="0.05" value="${s.feePct}" style="width:120px"></label>`}
+        <label class="f">Max positions per coin<input type="number" id="setMaxPerCoin" min="1" max="10" value="${s.maxPerCoin}" style="width:110px"></label>
+      </div>
+      <p class="note">${isRH()
+        ? `Robinhood charges no commission but builds its cost into the spread, about 0.95% per side by its own disclosure. It lists about ${RH_COINS.length} coins, including HYPE, ZEC, NEAR and CASHCAT. A round trip costs ${(2*s.rhSpreadPct).toFixed(2)}%. With a Robinhood API key set up for the bot, it uses Robinhood’s real quotes instead of this estimate.`
+        : `Set this to your real rate from Coinbase’s fee settings. Limit orders pay the lower maker rate. A round trip costs ${(2*s.feePct).toFixed(2)}%. Coin list: ${cbStatus} <button class="btn ghost small" data-act="reloadcb">Refresh</button>`}</p>
+      <p class="note">The per-coin limit stops several traders filling all your slots with the same coin.</p>
+    </section>
+    <section class="panel">
+      <h2>Checking and alerts</h2>
+      <div class="row">
+        <label class="f">Check every (seconds)<input type="number" id="setInterval" min="10" max="600" value="${s.interval}" style="width:120px"></label>
+        <label class="chk"><input type="checkbox" id="setNotify" ${s.notify?'checked':''}> Browser alerts on opens, closes and flips</label>
+      </div>
+      <p class="note">If the paper bot is running on the same network, set this to 60 seconds or more, since both share Hyperliquid’s per-IP limit. Checks only run while this page is open.</p>
+    </section>
+  </div>`;
+}
+
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b => {
+    b.setAttribute('aria-selected', b.dataset.tab===S.tab);
+    const counts = {watch:S.wallets.length, paper:S.paper.open.filter(p=>paperSize(p)>0).length, rules:S.protected.length};
+    const base = {feed:'Live fills', watch:'Watchlist', discover:'Find traders', paper:'Copy test', rules:'Rules'}[b.dataset.tab];
+    b.innerHTML = esc(base) + (counts[b.dataset.tab] ? `<span class="count">${counts[b.dataset.tab]}</span>` : '');
+  });
+  const v = document.getElementById('view');
+  v.innerHTML = S.tab==='feed' ? viewFeed() : S.tab==='watch' ? viewWatch() : S.tab==='discover' ? viewDiscover() : S.tab==='paper' ? viewPaper() : viewRules();
+  if(S.tab==='discover') renderLBTable();
+  renderStatus();
+}
+
+/* ---------- events ---------- */
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button[data-tab]'); if(!b) return;
+  S.tab = b.dataset.tab; persist(); render();
+});
+document.getElementById('view').addEventListener('submit', e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  if(e.target.id === 'addForm'){
+    const err = addWallet(fd.get('addr'), fd.get('label'));
+    if(err){ const el = document.getElementById('addErr'); el.textContent = err; el.className='note neg'; } else render();
+  }
+  if(e.target.id === 'protForm'){
+    const err = addProtected(fd.get('coin'), fd.get('amount'), fd.get('note'));
+    if(err){ const el = document.getElementById('protErr'); el.textContent = err; el.className='note neg'; } else render();
+  }
+});
+document.getElementById('view').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const act = b.dataset.act, addr = b.dataset.addr;
+  if(act==='remove') removeWallet(addr);
+  if(act==='rename'){ const w = S.wallets.find(x=>x.addr===addr); const n = prompt('Nickname for this wallet', w.label||''); if(n!==null){ w.label=n.trim(); persist(); render(); } }
+  if(act==='loadlb') loadLB();
+  if(act==='deep') deepCheck();
+  if(act==='deepstop'){ live.deepStop = true; }
+  if(act==='watchlb'){ addWallet(addr, b.dataset.name); render(); }
+  if(act==='csv') exportCsv();
+  if(act==='exportcfg') exportConfig();
+  if(act==='view'){ S.settings.copyView = b.dataset.v; persist(); render(); }
+  if(act==='unprotect'){ S.protected = S.protected.filter(p => p.coin !== b.dataset.coin); persist(); render(); }
+  if(act==='reloadcb'){ b.disabled = true; b.textContent = 'Refreshing…'; loadCoinbase(true).then(render); }
+  if(act==='resetpaper' && confirm('Clear all paper copies? This can’t be undone.')){ S.paper = {open:[], closed:[]}; persist(); render(); }
+});
+document.getElementById('view').addEventListener('change', async e => {
+  const t = e.target, s = S.settings, f = live.lbf;
+  const num = (v, d, lo, hi) => { let n = +v; if(!isFinite(n) || v==='') n = d; if(lo!=null) n = Math.max(lo, n); if(hi!=null) n = Math.min(hi, n); return n; };
+  const nums = {setInterval:['interval',30,10,600], setBankroll:['bankroll',500,50], setMaxTrade:['maxPerTrade',75,5], setMinTrade:['minPerTrade',10,1],
+                setMaxOpen:['maxOpen',5,1,30], setSizeScale:['sizeScale',1,0.1,3], setFee:['feePct',0.6,0,5]};
+  if(nums[t.id]){ const [k,d,lo,hi] = nums[t.id]; s[k] = num(t.value, d, lo, hi); persist(); if(S.tab==='rules') render(); }
+  if(t.id==='setSkipProt'){ s.skipProtected = t.checked; persist(); }
+  if(t.id==='setNtfy'){ s.ntfyTopic = t.value.trim().replace(/[^A-Za-z0-9_-]/g,''); t.value = s.ntfyTopic; persist(); }
+  if(t.id==='setNtfySkips'){ s.notifySkips = t.checked; persist(); }
+  if(t.id==='setJoin'){ s.joinExisting = t.checked; persist(); }
+  if(t.id==='setExchange'){ s.exchange = t.value; persist(); render(); }
+  if(t.id==='setRhSpread'){ s.rhSpreadPct = num(t.value, 0.95, 0, 5); persist(); render(); }
+  if(t.id==='setMaxPerCoin'){ s.maxPerCoin = num(t.value, 2, 1, 10); persist(); }
+  if(t.id==='setHideNonPerp'){ s.hideNonPerp = t.checked; persist(); render(); }
+  if(t.id==='setAvgDown'){ s.skipAvgDown = t.checked; persist(); }
+  if(t.id==='setChase'){ s.maxChasePct = num(t.value, 3, 0, 100); persist(); }
+  if(t.id==='setDip'){ s.maxDipPct = num(t.value, 3, 0, 100); persist(); }
+  if(t.id==='setJoinPct'){ s.maxJoinPct = num(t.value, 40, 0, 100); persist(); }
+  if(t.id==='setTraderPct'){ s.maxPerTraderPct = num(t.value, 20, 5, 100); persist(); }
+  if(t.id==='setRebal'){ s.rebalanceUsd = num(t.value, 15, 5, 1000); persist(); }
+  if(t.id==='setNotify'){
+    s.notify = t.checked;
+    if(t.checked && 'Notification' in window && Notification.permission!=='granted'){
+      try{ const p = await Notification.requestPermission(); if(p!=='granted'){ s.notify=false; t.checked=false; alert('Your browser blocked alerts for this page. Allow notifications in its site settings to use them.'); } }catch(err){}
+    }
+    persist();
+  }
+  const map = {lbWin:['win',v=>v], lbAv:['minAv',Number], lbMaxAv:['maxAv',Number], lbRoi:['minRoi',Number], lbTurn:['maxTurn',Number], lbSort:['sort',v=>v], lbCons:['consistent',()=>t.checked]};
+  if(map[t.id]){ f[map[t.id][0]] = map[t.id][1](t.value); renderLBTable(); }
+});
+
+render();
+loadCoinbase(false);
+if(S.wallets.length) poll();
+</script>
+</body>
+</html>

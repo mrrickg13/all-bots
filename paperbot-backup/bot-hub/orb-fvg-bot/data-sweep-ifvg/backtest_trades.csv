@@ -1,0 +1,2 @@
+date,side,entry_time,exit_time,entry,exit,stop,target,r_target,risk_pts,contracts,reason,pts,r_multiple,pnl_usd,hold_sec,or_high,or_low,fvg_low,fvg_high
+2026-10-29,long,2026-10-29T04:18:00-04:00,2026-10-29T04:18:30-04:00,29620.75,29612.0,29612.25,29646.25,3.0,8.5,1,stop,-8.75,-1.029,-18.74,30,29582.5,29565.75,29612.75,29616.75

@@ -1,0 +1,65 @@
+{
+ "exchange": "coinbase-cde",
+ "bankroll": 10000,
+ "sizeScale": 0.6,
+ "intervalSec": 60,
+ "port": 8005,
+ "wallets": [
+  {
+   "addr": "0x9a991732cd4cf14712b07fbeb8c5d87de90dd21a",
+   "label": "9a99"
+  },
+  {
+   "addr": "0x69906b0ed626ca01a4b7c001e5711e5714ccf207",
+   "label": "stuxfred"
+  },
+  {
+   "addr": "0xa9d90f0eb0993390bd02a2c50cee658ebd01b48e",
+   "label": "defi"
+  },
+  {
+   "addr": "0xf97ad6704baec104d00b88e0c157e2b7b3a1ddd1",
+   "label": "loco"
+  },
+  {
+   "addr": "0x668cec05549105e5b05bcc779a43186735d7ea2e",
+   "label": "668c"
+  },
+  {
+   "addr": "0x94dac1facdc4afd2614c3119447187b4143bc449",
+   "label": "efee"
+  },
+  {
+   "addr": "0xb6ca5d1ed0ca4bf8444c9dee2d068a9f4c5e2e92",
+   "label": "b6ca"
+  }
+ ],
+ "ntfyTopic": "paper-837937ndjsowks",
+ "maxChasePct": 3,
+ "maxDipPct": 3,
+ "maxOpen": 25,
+ "maxPerTraderPct": 30,
+ "maxJoinPct": 35,
+ "overnightBufferPct": 90,
+ "trimAt": "15:55",
+ "joinExisting": false,
+ "skipAvgDown": true,
+ "maxPositionPct": 20,
+ "confirmHours": 3,
+ "maxLeaderSharePct": 5,
+ "ownExits": {
+  "maxHoldHours": 72
+ },
+ "skipCrowdedSide": true,
+ "ownSignals": {
+  "enabled": false,
+  "sizePct": 3,
+  "maxOpen": 2,
+  "holdHours": 72,
+  "cooldownHours": 72
+ },
+ "decide": {
+  "mode": "shadow",
+  "rankPath": "~/swingrank-hub/swingrank-crypto/out/rank.json"
+ }
+}

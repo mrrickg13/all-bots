@@ -1,0 +1,48 @@
+# ORB + FVG paper bot — every rule from the playbook is a knob here.
+symbol: MNQ               # MNQ ($2/pt) or NQ ($20/pt)
+contracts: 1
+risk_usd: 0               # >0 sizes each trade so a stop-out ≈ this many $
+
+# Session (ET)
+or_start: "09:30"
+or_minutes: 15
+entry_cutoff: "11:00"
+flatten_time: "15:55"
+max_hold_min: 0
+
+# Breakout: candle must CLOSE outside the range
+breakout_tf_min: 1        # try 5 to require a 5m close
+breakout_buffer_pts: 0
+reset_on_reentry: true
+
+# 1m FVG trigger
+fvg_window_bars: 10
+min_gap_pts: 2
+displacement_mult: 1.2
+displacement_lookback: 20
+entry_mode: retrace         # close | retrace
+retrace_expiry_bars: 5
+
+# Risk / targets: stop beyond FVG candle 1, 1R default, 2R if stop < 30 pts
+stop_buffer_ticks: 2
+max_risk_pts: 120
+base_r: 1.0
+extended_r: 2.0
+extended_if_risk_under: 30
+
+# Filters
+htf_bias: "off"           # off | prior_close | vwap
+max_trades_per_day: 2
+stop_after_win: true
+max_daily_loss_r: 2
+
+# Fill realism
+slippage_ticks: 1
+commission_per_side: 0.62
+
+# Runtime
+feed: yfinance
+yf_ticker: NQ=F
+poll_seconds: 20
+data_dir: data
+fill_through_ticks: 1

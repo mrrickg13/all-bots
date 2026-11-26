@@ -1,0 +1,55 @@
+# SwingRank Crypto — weights for ranking Coinbase perp coins (swing horizon: days to ~2 weeks)
+#
+# How the math works (same as stock SwingRank):
+#   1. Each factor's raw value -> 0–100 percentile across today's universe.
+#   2. Pillar score = weighted average of its factors that have data.
+#   3. Total score  = weighted average of pillars that have data.
+#   Weights are relative and rescaled automatically. Missing data never counts as zero.
+#   Set a weight to 0 to switch a factor or pillar off.
+#   Direction (higher raw = better, or lower = better) lives in factors.py; use `flip` to reverse one.
+
+grade_against: fwd_7d          # forward return the backtest grades on: fwd_7d | fwd_14d
+
+universe:
+  # Read Coinbase's live contract list from the perps bot (refreshed by the bot itself).
+  bot_state: ~/bot-hub/crypto/paper-bot-perps/state.json
+  # Used when bot_state isn't readable (e.g. testing off the Pi).
+  fallback: [BTC, ETH, SOL, XRP, BNB, DOGE, ADA, AVAX, DOT, LINK, LTC, BCH, XLM, HBAR, SUI,
+             NEAR, AAVE, ENA, ONDO, HYPE, ZEC, kPEPE, kSHIB]
+  exclude: [AI, CHINA, DFNSE, TECH, "US 500", PAXG]   # index and gold contracts, not coins
+
+# Wallets whose current positions feed the smart_money pillar (read from this bot config).
+wallets_from: ~/bot-hub/crypto/paper-bot-perps/config.json
+
+flip: []
+
+# v0.1 defaults, set from the 2024-06..2025-12 backtest only (2026 was held out):
+#   risk was the one pillar that predicted next-week returns (calmer coins near their 90d high did better);
+#   momentum was slightly positive; crowding and volume did nothing. Re-check with `backtest` before trusting.
+pillars:
+  risk:         35
+  momentum:     20
+  trend:        15
+  smart_money:  15
+  volume:       10
+  crowding:      5
+
+factors:
+  momentum:
+    ret_7d: 1
+    ret_30d: 2
+    ret_90d: 1
+    rs_btc_30d: 2
+  trend:
+    dist_ema50: 2
+    ema20_over_ema50: 1
+    above_sma200: 1
+  smart_money:
+    wallets_net: 1          # (# watched wallets long - # short) / # wallets with a position
+  crowding:
+    funding_7d: 1           # lower funding = longs less crowded = better
+  volume:
+    vol_7d_vs_30d: 1
+  risk:
+    volatility_30d: 1       # lower = better
+    drawdown_90d: 1         # closer to 90-day high = better

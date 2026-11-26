@@ -1,0 +1,10 @@
+[Unit]
+Description=4am 30s IFVG forward test (daily Databento replay)
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/bot-hub/orb-fvg-bot
+EnvironmentFile=/home/ubuntu/bot-hub/orb-fvg-bot/.env
+ExecStart=/home/ubuntu/bot-hub/orb-fvg-bot/.venv/bin/python scripts/forward_test.py

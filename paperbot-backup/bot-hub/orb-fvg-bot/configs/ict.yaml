@@ -1,0 +1,47 @@
+# PD array -> sweep -> displacement -> FVG in discount (the "1hr" Reddit model, run fractal on 1h/5m)
+engine: sweep
+symbol: MNQ
+contracts: 1
+
+htf_min: 60              # PD arrays = 1h FVGs
+ltf_min: 5               # sweep / displacement / FVG on 5m
+pd_required: true
+pd_min_gap_pts: 5
+pd_max_age_htf: 48
+pd_tolerance_pts: 0
+
+liq_use_swings: true
+swing_n: 2
+liq_range: ""
+sweep_reclaim_bars: 2
+smt: "off"               # "require" needs --csv2 (ES) in backtests
+
+trigger: fvg
+setup_window_ltf: 12
+require_displacement: true
+displacement_mult: 1.5
+fvg_min_gap_pts: 2
+discount_min: 0.50
+discount_max: 0.79
+fvg_entry: edge          # edge | ce
+order_expiry_ltf: 6
+fill_through_ticks: 1
+
+stop_mode: swing         # below the sweep low
+stop_buffer_ticks: 2
+max_risk_pts: 80
+target_mode: swing       # most recent opposing swing
+min_r: 1.0
+max_r: 3.0
+
+entry_windows: ["09:30-11:30"]
+flatten_time: "15:55"
+max_trades_per_day: 2
+stop_after_win: true
+max_daily_loss_r: 2
+
+slippage_ticks: 1
+commission_per_side: 0.62
+yf_ticker: NQ=F
+poll_seconds: 20
+data_dir: data-ict

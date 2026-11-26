@@ -1,0 +1,193 @@
+# Paper-portfolio rule sets, simulated side by side over all saved history.
+#
+# Timing assumptions (realistic for a ranking that runs after the close):
+#   * signals on day D -> buy/sell at the OPEN of day D+1
+#   * stops / trailing stops / targets trigger intraday on the day's low/high;
+#     a gap through the level fills at the open (worse)
+#   * equal-weight positions sized at 1/max_positions of equity; slippage per side
+#
+# entry:  max_rank, min_score, min_signals, need (all letters required, e.g. "MI"),
+#         any_of (at least one letter). Letters: M R I X C (see confluence in swing.yaml)
+#         filters: {factor: {min: x, max: y}} on any stored factor, e.g.
+#           filters: {extension_50dma: {min: 0, max: 0.08}, rsi_14: {min: 50, max: 70}}
+#         setup factors: high_52w_pct, ret_5d, vol_contraction, volume_surge (see Research page)
+#         avoid_earnings: N — skip names reporting within N business days (unknown date passes)
+#         analyst_net_30d: upgrades + target raises minus downgrades + cuts (use in filters)
+#         sort_by: column to pick candidates by (default total score, best first); sort_ascending: true
+#           picks the lowest first (e.g. sort_by: extension_50dma = most oversold first)
+#         max_new_per_day: N — at most N new buys per day
+# regime: "stress" — buy only while SPY is 10%+ below its 52-week high;
+#         or SPY simple-moving-average days (e.g. 200) — no new buys while SPY is below it;
+#         or "ftd" — O'Neil market direction: buy only after a follow-through day, until the
+#         market falls into correction (7+ distribution days or −8%); "ftd_strict" also stops
+#         buying while the uptrend is under pressure (5+ distribution days);
+#         regime_exit: true also sells everything at the next open when SPY drops below it
+# exit:   rank_above (sell when rank worse than N or unranked), max_days, stop (0.08 = -8%),
+#         trail (0.10 = 10% off the high since entry), target (0.15 = +15%),
+#         exit_before_earnings: N — sell at the open once the next report is ≤ N business days away
+#         O'Neil sell rules (How to Make Money in Stocks, ch. 9–10):
+#           fast_hold: {within: 15, hold: 40} — a stock that hits the target within 3 weeks is held
+#             8 weeks instead of sold (his exception for the most powerful leaders)
+#           lock: {after: 0.15, at: -0.03} — once up 15%, the stop moves to 3% below entry
+#           min_rs: 70 — sell when the RS rating falls below 70
+#           climax: 0.30 — sell after a 30%+ run in 15 trading days (blow-off)
+#           max_ext_200: 0.70 — sell when 70%+ above the 200-day average
+#           break_50dma: 1.2 — sell on a close below the 50-day on ≥ 1.2× average volume
+#           stall: {days: 65, min_gain: 0.05} — sell what hasn't worked in 13 weeks
+#
+# Rules needing I / X / C / R only trade once live (non-price) data exists.
+
+defaults:
+  primary: top25_2signals    # whose buy/sell orders appear in the nightly ntfy push (best 2y result; validate in lab)
+  max_positions: 10
+  slippage: 0.001
+  start_capital: 100000
+
+strategies:
+  top10_rank50:
+    label: "Top 10, sell when rank > 50"
+    entry: {max_rank: 10}
+    exit: {rank_above: 50, stop: 0.08}
+
+  top10_hold10:
+    label: "Top 10, hold 10 days"
+    entry: {max_rank: 10}
+    exit: {max_days: 10, stop: 0.08}
+
+  top10_hold20:
+    label: "Top 10, hold 20 days"
+    entry: {max_rank: 10}
+    exit: {max_days: 20, stop: 0.08}
+
+  top10_trail10:
+    label: "Top 10, 10% trailing stop"
+    entry: {max_rank: 10}
+    exit: {trail: 0.10, max_days: 60}
+
+  top25_target15:
+    label: "Top 25, +15% target / -7% stop"
+    entry: {max_rank: 25}
+    exit: {target: 0.15, stop: 0.07, max_days: 30}
+
+  top25_2signals:
+    label: "Top 25 with 2+ signals"
+    entry: {max_rank: 25, min_signals: 2}
+    exit: {rank_above: 75, stop: 0.08, max_days: 30}
+
+  elite_posted:
+    label: "Elite trader posted it (top 100)"
+    entry: {max_rank: 100, need: "X"}
+    exit: {max_days: 10, stop: 0.07}
+
+  insider_momentum:
+    label: "Insider buying + momentum leader"
+    entry: {need: "MI"}
+    exit: {max_days: 20, stop: 0.08}
+
+  # --- added 2026-10-26 from the first full research run ---
+  top25_2signals_trail15:
+    label: "Top 25 with 2+ signals, 15% trailing stop"
+    entry: {max_rank: 25, min_signals: 2}
+    exit: {trail: 0.15, max_days: 90}
+
+  insider_cluster3:
+    label: "3+ insiders buying, 15% trailing stop"
+    entry: {max_rank: 1500, filters: {insider_cluster_30d: {min: 3}}}
+    exit: {trail: 0.15, max_days: 60}
+
+  earnings_big_beat:
+    label: "Earnings beat ≥ 15%, 15% trailing stop"
+    entry: {max_rank: 1500, filters: {earnings_surprise: {min: 0.15}, days_since_earnings: {max: 3}}}
+    exit: {trail: 0.15, max_days: 60}
+
+  oversold_reversal:
+    label: "Reversal off oversold (below 50-day, +8%/5d on 2× vol)"
+    entry: {max_rank: 1500, filters: {extension_50dma: {max: -0.03}, ret_5d: {min: 0.08}, volume_surge: {min: 2.0}}}
+    exit: {trail: 0.10, max_days: 30}
+
+  # --- added 2026-10-26: William O'Neil, How to Make Money in Stocks (CAN SLIM) ---
+  canslim:
+    label: "CAN SLIM breakout, O'Neil sell rules, M filter"
+    max_positions: 6                     # book: 4–6 stocks for a $20k–$100k account
+    regime: ftd                          # buy only after a follow-through day
+    regime_exit: true                    # raise cash when the market falls into correction
+    entry:
+      max_rank: 1500
+      filters:
+        pivot_dist: {min: 0, max: 0.05}      # at the buy point, never > 5% past it
+        base_weeks: {min: 6}
+        base_depth: {max: 0.35}
+        prior_uptrend: {min: 0.30}
+        rs_rating: {min: 80}
+        volume_surge: {min: 1.5}             # breakout volume ≥ 50% above normal
+        eps_q_yoy: {min: 0.25}               # C: latest quarter EPS up 25%+
+    exit:
+      stop: 0.08
+      target: 0.20
+      fast_hold: {within: 15, hold: 40}
+      lock: {after: 0.15, at: -0.03}
+      min_rs: 70
+      climax: 0.30
+      max_ext_200: 0.70
+      stall: {days: 65, min_gain: 0.05}
+      max_days: 120
+
+  canslim_technical:
+    label: "Base breakout (N+L+S, no earnings), O'Neil sells, M filter"
+    max_positions: 6
+    regime: ftd
+    regime_exit: true
+    entry:
+      max_rank: 1500
+      filters:
+        pivot_dist: {min: 0, max: 0.05}
+        base_weeks: {min: 6}
+        base_depth: {max: 0.35}
+        prior_uptrend: {min: 0.30}
+        rs_rating: {min: 80}
+        volume_surge: {min: 1.5}
+    exit:
+      stop: 0.08
+      target: 0.20
+      fast_hold: {within: 15, hold: 40}
+      lock: {after: 0.15, at: -0.03}
+      min_rs: 70
+      climax: 0.30
+      max_ext_200: 0.70
+      stall: {days: 65, min_gain: 0.05}
+      max_days: 120
+
+  # --- added 2026-10-26: the one edge that survived the survivorship check (S&P 500, t +5.9) ---
+  oversold_hold27:
+    label: "Deep oversold (RSI < 30, 15%+ below 50-day), hold 27 days"
+    entry:
+      max_rank: 1500
+      filters:
+        rsi_14: {max: 30}
+        extension_50dma: {max: -0.15}
+    exit: {max_days: 27, stop: 0.15}      # event study peaks ~day 27; 80% of winners never hit −9.5%
+
+  oversold_v2:
+    label: "Deep oversold v2: most oversold first, ≤ 2 buys/day, hold 27 days, no stop"
+    entry:
+      max_rank: 1500
+      filters:
+        rsi_14: {max: 30}
+        extension_50dma: {max: -0.15}
+      sort_by: extension_50dma
+      sort_ascending: true
+      max_new_per_day: 2
+    exit: {max_days: 27}
+
+  oversold_v2_stress:
+    label: "Deep oversold v2, only while SPY is 10%+ off its high"
+    regime: stress
+    entry:
+      max_rank: 1500
+      filters:
+        rsi_14: {max: 30}
+        extension_50dma: {max: -0.15}
+      sort_by: extension_50dma
+      sort_ascending: true
+      max_new_per_day: 2
+    exit: {max_days: 27}

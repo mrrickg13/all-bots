@@ -1,0 +1,34 @@
+{
+  "exchange": "coinbase-cde",
+  "bankroll": 500,
+  "sizeScale": 1,
+  "intervalSec": 60,
+  "port": 8004,
+  "wallets": [
+    {
+      "addr": "0x3e470a0bf8460c3a8320327cf5db7deed3a3aaf6",
+      "label": "6",
+      "maxPct": 50
+    },
+    {
+      "addr": "0x63d417a577b50c96f4f09148d4e4d70950db0522",
+      "label": "4"
+    },
+    {
+      "addr": "0x98e073b579fd483eac8f10d5bd0b32c8c3bbd7e0",
+      "label": "3-perps",
+      "confirmHours": 3
+    }
+  ],
+  "ntfyTopic": "paper-837937ndjsowks",
+  "maxChasePct": 3,
+  "maxDipPct": 3,
+  "maxOpen": 15,
+  "maxPerTraderPct": 30,
+  "maxJoinPct": 35,
+  "overnightBufferPct": 90,
+  "trimAt": "15:55",
+  "joinExisting": true,
+  "skipAvgDown": true,
+  "maxPositionPct": 40
+}

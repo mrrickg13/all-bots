@@ -1,0 +1,10 @@
+[Unit]
+Description=Run SwingRank after the US close, weekdays
+
+[Timer]
+# Pi clock in America/New_York: 6:40pm ET gives Yahoo time to settle closing data
+OnCalendar=Mon..Fri 18:40
+Persistent=true
+
+[Install]
+WantedBy=timers.target

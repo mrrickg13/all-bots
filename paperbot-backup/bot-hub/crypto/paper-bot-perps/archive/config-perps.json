@@ -1,0 +1,101 @@
+{
+  "wallets": [
+    {
+      "addr": "0xa5fd942d4badbab4fe84a9e10f565dd40d5f15ff",
+      "label": "1"
+    },
+    {
+      "addr": "0x63d417a577b50c96f4f09148d4e4d70950db0522",
+      "label": "4"
+    },
+    {
+      "addr": "0x3e470a0bf8460c3a8320327cf5db7deed3a3aaf6",
+      "label": "6"
+    },
+    {
+      "addr": "0xde5a8068836a16f92813104d7faf602bb0cbdf62",
+      "label": "9"
+    },
+    {
+      "addr": "0x1c814c8068ddd68bcc79bd9d28a1698ba099072d",
+      "label": "5-perps"
+    },
+    {
+      "addr": "0x98e073b579fd483eac8f10d5bd0b32c8c3bbd7e0",
+      "label": "3-perps"
+    }
+  ],
+  "exchange": "coinbase-perps",
+  "perpCoins": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "XRP",
+    "NEAR",
+    "ZEC",
+    "SUI",
+    "ADA",
+    "HYPE",
+    "XLM",
+    "ONDO",
+    "ENA",
+    "LINK",
+    "AAVE",
+    "HBAR",
+    "LTC",
+    "1000PEPE-PERP",
+    "DOGE",
+    "AVAX",
+    "DOT",
+    "BCH",
+    "BNB",
+    "1000SHIB-PERP"
+  ],
+  "perpLeverage": "mirror",
+  "perpMaxLeverage": 5,
+  "perpFeePct": 0.02,
+  "perpMinFee": 0.15,
+  "perpSlipBps": 5,
+  "perpMaintPct": 5,
+  "bankroll": 500,
+  "maxPerTrade": 125,
+  "minPerTrade": 25,
+  "maxOpen": 15,
+  "maxPerCoin": 2,
+  "maxPerTraderPct": 30,
+  "sizeScale": 0.75,
+  "joinExisting": true,
+  "maxChasePct": 3,
+  "maxDipPct": 3,
+  "maxJoinPct": 70,
+  "rebalanceUsd": 5,
+  "skipAvgDown": true,
+  "intervalSec": 60,
+  "port": 8003,
+  "notifySkips": false,
+  "perpLevCaps": {
+    "BTC": 10,
+    "ETH": 10,
+    "SOL": 5,
+    "XRP": 5,
+    "NEAR": 5,
+    "ZEC": 4,
+    "SUI": 4,
+    "ADA": 5,
+    "HYPE": 5,
+    "XLM": 4,
+    "ONDO": 5,
+    "ENA": 4,
+    "LINK": 5,
+    "AAVE": 4,
+    "HBAR": 4,
+    "LTC": 4,
+    "PEPE": 4,
+    "DOGE": 4,
+    "AVAX": 5,
+    "DOT": 5,
+    "BCH": 4,
+    "BNB": 4,
+    "SHIB": 4
+  }
+}

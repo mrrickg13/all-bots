@@ -1,0 +1,41 @@
+# Traders whose $CASHTAG posts feed the elite_mentions_7d factor.
+#
+# Run `python -m swingrank x check` after editing: it looks every handle up on X and prints
+# the real name, bio and follower count so you can confirm it's the right person.
+# Lookups are cached, so check only costs money for new or changed handles (~$0.01 each).
+#
+# confirmed: handle published by the person/company's own site
+# guess:     my best recollection — confirm with `x check` before trusting it
+# handle: null means I couldn't find one; fill it in if they post on X
+
+accounts:
+  # --- named by you ---
+  - {name: Mark Minervini,          handle: markminervini,  status: guess,     note: "USIC winner 1997, 2021"}
+  - {name: Mark Ritchie II,         handle: markritchieii,  status: guess}
+  - {name: Mike Webster,            handle: null,           status: unknown,   note: "mwebster1971 not followed/confirmed"}
+  - {name: David Ryan,              handle: dryan310,       status: guess,     note: "USIC winner, 1980s"}
+  - {name: Jim Roppel,              handle: null,           status: unknown}
+  - {name: John Boik,               handle: null,           status: unknown}
+  - {name: Brian Shannon,           handle: alphatrends,    status: guess}
+  - {name: Oliver Kell,             handle: 1charts6,       status: guess,     note: "USIC winner 2020"}
+
+  # --- TraderLion (traderlion.com/about-us lists the co-founder handles) ---
+  - {name: TraderLion,              handle: TraderLion_,    status: guess}
+  - {name: Richard Moglen,          handle: RichardMoglen,  status: confirmed}
+  - {name: Ameet Rai,               handle: AmeetRai_,      status: confirmed}
+  - {name: Ross Haber,              handle: RossHaber_,     status: confirmed}
+  - {name: Nick Schmidt,            handle: null,           status: unknown,   note: "TraderLion co-founder"}
+
+  # --- U.S. Investing Championship winners / top finishers (recent, from press releases) ---
+  - {name: J Law (Law Wai-Sum),     handle: null, status: unknown, note: "1st $1M+ stock 2024 (+353.9%), 2025 (+252.3%)"}
+  - {name: Judy Lai,                handle: null, status: unknown, note: "1st <$1M stock 2024 (+449.1%)"}
+  - {name: Christian Flanders,      handle: null, status: unknown, note: "2nd <$1M stock 2024"}
+  - {name: Leos Mikulka,            handle: null, status: unknown, note: "3rd <$1M stock 2024"}
+  - {name: Deepak Uppal,            handle: null, status: unknown, note: "3rd $1M+ stock 2024"}
+  - {name: Vibha Jha,               handle: null, status: unknown, note: "2nd $1M+ stock 2021"}
+  - {name: Pavel Sterba,            handle: null, status: unknown, note: "1st <$1M stock 2021"}
+  - {name: Roy Mattox,              handle: null, status: unknown, note: "2nd <$1M stock 2021"}
+  - {name: Ryan Pierpont,           handle: null, status: unknown, note: "3rd 2020 and 2021"}
+  - {name: George Tkaczuk,          handle: null, status: unknown, note: "2020 $1M+ stock record"}
+  # Add more as {name: ..., handle: ..., status: ...}. Stock divisions fit a long-only
+  # swing profile best; enhanced-growth (options/futures) winners are noisier signals.

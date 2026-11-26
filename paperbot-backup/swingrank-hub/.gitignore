@@ -1,0 +1,28 @@
+# secrets
+.env
+*.env
+!.env.example
+# runtime data (stays on the Pi, never pushed)
+data/
+out/
+*.db
+*.db-*
+*.sqlite*
+state.json
+trades.csv
+*.log
+logs/
+# environments and caches
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+# backups and archives
+*.tgz
+*.tar.gz
+*.zip
+*.bak*
+swing_cache/
+swing_trades.csv

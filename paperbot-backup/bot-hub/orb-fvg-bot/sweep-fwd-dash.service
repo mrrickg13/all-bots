@@ -1,0 +1,13 @@
+[Unit]
+Description=4am 30s forward-test dashboard
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/bot-hub/orb-fvg-bot
+Environment=ORB_DASH_PORT=8096 ORB_DATA_DIR=data-sweep-ifvg-30s-fwd ORB_DASH_TITLE="4am 30s IFVG (forward test)" ORB_DASH_STALE_MIN=1800 PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 dash.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

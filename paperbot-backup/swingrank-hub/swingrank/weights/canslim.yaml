@@ -1,0 +1,63 @@
+# SwingRank weights — CAN SLIM profile (William O'Neil, How to Make Money in Stocks)
+#
+# The book's emphasis, translated to SwingRank factors. Use it side by side with swing.yaml:
+#   python -m swingrank top --weights canslim
+#   python -m swingrank research --weights canslim     (grades and paper-trades with these weights)
+# M (market direction) is not a per-stock score — it's the 'ftd' regime in strategies.yaml and the
+# market line on the dashboard.
+
+profile: canslim
+grade_against: fwd_return_20d
+
+universe:
+  min_price: 15                    # book: avoid cheap stocks (his own early rule was > $20)
+  min_avg_dollar_vol: 10000000
+  min_coverage: 0.6
+  research: pit500
+
+normalize: universe_percentile     # leaders vs the whole market, not vs their sector
+min_sector_size: 8
+congress_leaders: []
+flip: []
+
+confluence:
+  momentum_pillar_min: 70
+  revisions_pillar_min: 70
+  insider_buyers_min: 1
+  elite_mentions_min: 1
+  congress_net_buyers_min: 1
+
+pillars:
+  current_earnings: 25   # C — "the single most important element in stock selection"
+  annual_earnings: 15    # A
+  new_high: 15           # N — near the pivot of a sound base
+  supply_demand: 10      # S — accumulation volume
+  leadership: 25         # L — RS rating; buy the leader, not the laggard
+  institutional: 5       # I — some sponsorship
+  revisions: 5           # earnings surprise / estimate changes (book: "earnings surprises")
+
+factors:
+  current_earnings:
+    eps_q_yoy: 3
+    eps_accel: 2          # acceleration matters more than the level of P/E
+    eps_q_yoy_prev: 1
+  annual_earnings:
+    eps_ttm_yoy: 2
+    eps_growth_yoy: 1
+    roe: 1                # book: 17%+
+  new_high:
+    pivot_dist: 2         # closest to (or just through) the buy point scores best
+    high_52w_pct: 1
+    prior_uptrend: 1
+    base_depth: 1         # shallower bases are sounder
+  supply_demand:
+    ud_vol_ratio: 2
+    volume_surge: 1
+  leadership:
+    rs_rating: 3
+    rs_vs_spy: 1
+  institutional:
+    inst_ownership: 1
+  revisions:
+    earnings_surprise: 1
+    eps_est_change_30d: 1

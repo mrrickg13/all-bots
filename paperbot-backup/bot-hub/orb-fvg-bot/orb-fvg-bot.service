@@ -1,0 +1,13 @@
+[Unit]
+Description=ORB+FVG NQ paper bot
+After=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/bot-hub/orb-fvg-bot
+ExecStart=/home/ubuntu/bot-hub/orb-fvg-bot/.venv/bin/python run.py paper
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

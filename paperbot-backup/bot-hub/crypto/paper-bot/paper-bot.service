@@ -1,0 +1,12 @@
+[Unit]
+Description=Wallet Watch paper copy bot
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/bot-hub/crypto/paper-bot
+ExecStart=/usr/bin/env node %h/bot-hub/crypto/paper-bot/paper-bot.mjs
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target
